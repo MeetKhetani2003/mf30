@@ -16,12 +16,13 @@ import {
   HeartHandshake,
   Globe2,
   Gift,
+  Sparkles,
 } from "lucide-react";
 
 export const metadata = {
-  title: "Mission-3F — Fit | Fast | Focused | Mahal Welfare Society",
+  title: "Mission-3F — Full | Face | Fact | Mahal Welfare Society",
   description:
-    "Discover Mission-3F by Mahal Welfare Society: Fit, Fast, and Focused road safety education, monthly online assessments (9th, 18th, 27th), and our Traffic Soldier movement.",
+    "Discover Mission-3F by Mahal Welfare Society: Full, Face, and Fact road safety education, monthly online assessments (9th, 18th, 27th), and our Traffic Soldier movement.",
 };
 
 export default function Mission3FPage() {
@@ -46,7 +47,7 @@ export default function Mission3FPage() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
-            The Three Pillars of <span className="text-brand-orange">Mission-3F</span>
+            The Three Pillars of <span className="text-brand-orange">Mission-3F</span>: Full &bull; Face &bull; Fact
           </h1>
 
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
@@ -71,69 +72,69 @@ export default function Mission3FPage() {
           </div>
         </div>
 
-        {/* The 3 Pillars In Detail */}
+        {/* The 3 Pillars In Detail: FULL • FACE • FACT */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Pillar 1: FIT */}
+          {/* Pillar 1: FULL */}
           <div className="bg-white rounded-3xl border border-slate-200 p-8 space-y-4 border-t-4 border-t-brand-orange shadow-xs">
             <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center text-brand-orange">
-              <Activity className="w-7 h-7" />
+              <Shield className="w-7 h-7" />
             </div>
             <span className="text-xs font-bold uppercase tracking-widest text-brand-orange">
               Pillar 01
             </span>
             <h2 className="text-2xl font-bold text-slate-900">
-              FIT &mdash; Helmet Discipline
+              FULL &mdash; Total Head Protection
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Equipping oneself with certified protective equipment. A rider is only road-ready when their helmet is ISI-certified (IS 4151) with a fastened chin-strap, or when car occupants are restrained by three-point seatbelts.
+              Equipping oneself with genuine, ISI-certified (IS 4151) full-coverage protection. Half or cap helmets leave critical cranial zones unprotected. True safety requires complete physical head coverage with snug, locked chin-straps.
             </p>
             <ul className="space-y-2 text-xs text-slate-700 pt-2">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>100% Full-face helmet chin-strap security</span>
+                <span>100% Full-face helmet coverage with ISI (IS 4151) mark</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>High-visibility reflective safety apparel</span>
+                <span>Multi-density EPS liner for full kinetic absorption</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Routine tyre tread &amp; brake pad inspections</span>
+                <span>Fastened chin-strap with max two-finger clearance</span>
               </li>
             </ul>
           </div>
 
-          {/* Pillar 2: FAST */}
+          {/* Pillar 2: FACE */}
           <div className="bg-white rounded-3xl border border-slate-200 p-8 space-y-4 border-t-4 border-t-amber-500 shadow-xs">
             <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
-              <Zap className="w-7 h-7" />
+              <Sparkles className="w-7 h-7" />
             </div>
             <span className="text-xs font-bold uppercase tracking-widest text-amber-600">
               Pillar 02
             </span>
             <h2 className="text-2xl font-bold text-slate-900">
-              FAST &mdash; Quick Reflexes
+              FACE &mdash; Chin &amp; Facial Shielding
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Cognitive speed over vehicular speed. Fast means quick hazard perception, situational anticipation, recognizing amber light transitions, and defensive stopping before potential collisions occur.
+              Medical crash research confirms that over 34% of all motorcycle impact forces strike the chin and facial area directly. Open-face designs leave your face, jaw, and teeth exposed to catastrophic trauma.
             </p>
             <ul className="space-y-2 text-xs text-slate-700 pt-2">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Perception-reaction buffer mastery</span>
+                <span>Rigid chin-bar protection against direct facial collision</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>School zone speed ceilings (20-25 km/h)</span>
+                <span>Impact-resistant, anti-scratch visor protecting eyes &amp; vision</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Understanding stopping distance physics (v&sup2;)</span>
+                <span>Defends against road debris, wind fatigue, and jaw fracture</span>
               </li>
             </ul>
           </div>
 
-          {/* Pillar 3: FOCUSED */}
+          {/* Pillar 3: FACT */}
           <div className="bg-white rounded-3xl border border-slate-200 p-8 space-y-4 border-t-4 border-t-emerald-500 shadow-xs">
             <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
               <Target className="w-7 h-7" />
@@ -142,23 +143,23 @@ export default function Mission3FPage() {
               Pillar 03
             </span>
             <h2 className="text-2xl font-bold text-slate-900">
-              FOCUSED &mdash; Zero Distraction
+              FACT &mdash; Evidence-Based Discipline
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Uncompromising road concentration. Total elimination of mobile phone calls, texting, and earbuds while riding or driving. Unwavering pedestrian yielding and strict adherence to zero-alcohol sober driving.
+              Replacing negligence with indisputable road safety facts. Speeding multiplies stopping distance by the square of velocity (\(v^2\)), mobile phone distractions increase crash risk 4-fold, and sober driving saves countless lives.
             </p>
             <ul className="space-y-2 text-xs text-slate-700 pt-2">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Zero phone usage while in transit</span>
+                <span>Braking distance facts &amp; 25 km/h school zone compliance</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Unquestioned zebra crossing right-of-way</span>
+                <span>Zero mobile distraction while riding or driving</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Anti-DUI &amp; Section 185 compliance</span>
+                <span>100% sober driving &amp; pedestrian zebra crossing priority</span>
               </li>
             </ul>
           </div>

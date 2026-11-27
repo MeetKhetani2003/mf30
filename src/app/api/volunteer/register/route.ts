@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     await sendEmail({
       to: email.toLowerCase().trim(),
       subject: `Welcome to Mission 3F Volunteer & Ambassador Community, ${fullName}!`,
-      text: `Hello ${fullName},\n\nThank you for volunteering with Mission 3F and Mahal Welfare Services (Est. 2011)!\n\nWe are building zero-fatality roads across India through young minds. As a Mission 3F Volunteer & Youth Ambassador, you will receive our Community Ambassador Kit, commendation certificate, and special event surprises.\n\nOur team will connect with you via WhatsApp/Email for the next orientation workshop.\n\nFit • Fast • Focused,\nMahal Welfare Services`,
+      text: `Hello ${fullName},\n\nThank you for volunteering with Mission 3F and Mahal Welfare Society!\n\nWe are building zero-fatality roads across India through young minds. As a Mission 3F Volunteer & Traffic Soldier, you will receive our Traffic Soldier Kit (Cap, T-shirt, Tracksuit, Shoes, Jacket), commendation certificate, and safety recognition.\n\nOur team will connect with you via WhatsApp/Email for the next orientation workshop.\n\nFull • Face • Fact,\nMahal Welfare Society`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #fed7aa; border-radius: 16px; background-color: #fffaf5;">
           <div style="text-align: center; margin-bottom: 24px;">
@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
           </div>
 
           <div style="text-align: center; font-size: 12px; color: #94a3b8;">
-            <p style="margin: 0;">Mahal Welfare Services • Mission 3F: Fit • Fast • Focused</p>
+            <p style="margin: 0;">Mahal Welfare Society • Mission-3F: Full • Face • Fact</p>
           </div>
         </div>
       `,

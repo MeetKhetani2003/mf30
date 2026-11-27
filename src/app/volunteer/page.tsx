@@ -358,7 +358,7 @@ export default function VolunteerPage() {
                     <div className="p-4 rounded-xl bg-orange-50 border border-orange-200 text-xs text-brand-charcoal space-y-2">
                       <strong className="block font-bold text-brand-orange">The 3F Safety Pledge:</strong>
                       <p className="leading-relaxed">
-                        &quot;I solemnly pledge to uphold the 3F principles of road safety — Fit, Fast, and Focused. I will always wear an ISI helmet with fastened chin-strap, wear seatbelts, never use a mobile phone while riding, and actively advocate defensive road discipline to protect human life.&quot;
+                        &quot;I solemnly pledge to uphold the 3F principles of road safety — Full, Face, and Fact. I will always wear an ISI-certified full-face helmet with fastened chin-strap, wear seatbelts, never use a mobile phone while riding, and actively advocate defensive road safety facts to protect human life.&quot;
                       </p>
                     </div>
 

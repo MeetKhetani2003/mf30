@@ -301,13 +301,13 @@ export const ROAD_SAFETY_30_MCQS: SeedQuestion[] = [
     explanation: "Tyre tread channels water away to prevent skidding; correct PSI ensures optimum contact patch and handling stability."
   },
   {
-    questionText: "What is the primary motto and guiding objective of Mahal Welfare Services' 3F Road Safety Campaign?",
+    questionText: "What does '3F' stand for in Mahal Welfare Society's Mission-3F Road Safety Movement?",
     optionA: "Fast, Furious & Fearless",
-    optionB: "Focused, Fast & Fulfilling",
-    optionC: "Focus on Discipline, Fight Against Negligence, Foster Safe Families",
+    optionB: "Full • Face • Fact (Full helmet coverage, Face/chin safety, and Fact-based road discipline)",
+    optionC: "Focus, Force & Friction",
     optionD: "Fleet, Fuel & Financial Savings",
-    correctOption: "C",
+    correctOption: "B",
     category: "3F Road Safety Core Principles",
-    explanation: "Mahal Welfare Services' 3F Campaign stands for: Focus on Discipline, Fight Against Negligence, and Foster Safe Families through grassroots education and zero-fatality commitment."
+    explanation: "Mission-3F stands for Full, Face, and Fact: full certified helmet protection, safeguarding the face and jaw against catastrophic trauma, and adhering to evidence-based road safety facts."
   }
 ];

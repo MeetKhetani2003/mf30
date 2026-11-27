@@ -37,7 +37,7 @@ export default function Footer() {
             </p>
             <div className="p-3 bg-brand-cream border border-brand-orange/20 rounded-xl text-xs font-medium text-brand-charcoal flex items-center gap-2">
               <Shield className="w-4 h-4 text-brand-orange flex-shrink-0" />
-              <span><strong>Mission 3F:</strong> Fit &bull; Fast &bull; Focused</span>
+              <span><strong>Mission-3F:</strong> Full &bull; Face &bull; Fact</span>
             </div>
           </div>
 
