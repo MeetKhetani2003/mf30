@@ -11,7 +11,6 @@ import {
   HeartHandshake,
   GraduationCap,
   Users,
-  Building2,
   Target,
   Trees,
   Globe2,
@@ -321,37 +320,10 @@ export default function HomePage() {
               </div>
             </Link>
 
-            {/* 7. School Coordinators */}
-            <Link
-              href="/schools"
-              className="group p-6 rounded-2xl bg-sky-50/40 hover:bg-white border-2 border-sky-200 hover:border-sky-500 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-4 hover:-translate-y-1"
-            >
-              <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-sky-600 text-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
-                  <Building2 className="w-6 h-6" />
-                </div>
-                <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-sky-700 uppercase tracking-wider">
-                    Institutional Drives
-                  </span>
-                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-sky-600 transition-colors">
-                    Schools Portal
-                  </h3>
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    Onboard schools, manage student batches &amp; download printable pamphlets.
-                  </p>
-                </div>
-              </div>
-              <div className="pt-2 flex items-center gap-1.5 text-xs font-bold text-sky-600">
-                <span>School Partners</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-
-            {/* 8. Contact Us */}
+            {/* 7. Contact Us */}
             <Link
               href="/contact"
-              className="group p-6 rounded-2xl bg-slate-50/80 hover:bg-white border-2 border-slate-200 hover:border-slate-800 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-4 hover:-translate-y-1"
+              className="group p-6 rounded-2xl bg-slate-50/80 hover:bg-white border-2 border-slate-200 hover:border-slate-800 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-4 hover:-translate-y-1 sm:col-span-2 lg:col-span-2"
             >
               <div className="space-y-3">
                 <div className="w-12 h-12 rounded-xl bg-slate-800 text-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
@@ -365,7 +337,7 @@ export default function HomePage() {
                     Contact Us
                   </h3>
                   <p className="text-xs text-slate-500 leading-relaxed">
-                    Get in touch with Nangal HQ or Vancouver chapter for inquiries and support.
+                    Get in touch with Nangal HQ or Vancouver chapter for inquiries, questions, and community support.
                   </p>
                 </div>
               </div>

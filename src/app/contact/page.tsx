@@ -8,7 +8,7 @@ export default function ContactPage() {
     name: "",
     email: "",
     phone: "",
-    subject: "School Partnership Inquiry",
+    category: "Student",
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
@@ -27,10 +27,10 @@ export default function ContactPage() {
             Get In Touch
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-brand-charcoal">
-            Contact Mahal Welfare Services
+            Contact Mahal Welfare Society
           </h1>
           <p className="text-sm sm:text-base text-brand-gray max-w-lg mx-auto">
-            Have questions about Mission 3F, student examinations, or school onboarding? Our team is here to assist.
+            Have questions about Mission-3F (Full • Face • Facts), student examinations, or volunteer initiatives? Our team is here to assist.
           </p>
         </div>
 
@@ -48,8 +48,8 @@ export default function ContactPage() {
                     <MapPin className="w-5 h-5" />
                   </div>
                   <div>
-                    <strong className="text-brand-charcoal block">Secretariat Address</strong>
-                    <span>Mahal Welfare Services HQ, Sector Road Safety Wing, Institutional Area</span>
+                    <strong className="text-brand-charcoal block">Secretariat Addresses</strong>
+                    <span>Nangal, Punjab (India) &bull; Vancouver, BC (Canada)</span>
                   </div>
                 </div>
 
@@ -94,7 +94,7 @@ export default function ContactPage() {
                     Message Dispatched
                   </h3>
                   <p className="text-xs sm:text-sm text-brand-gray max-w-sm mx-auto">
-                    Thank you, <strong className="text-brand-charcoal">{formData.name}</strong>. A campaign officer will review your inquiry and respond via email shortly.
+                    Thank you, <strong className="text-brand-charcoal">{formData.name}</strong> ({formData.category}). A campaign officer will review your inquiry and respond via email shortly.
                   </p>
                   <button
                     onClick={() => setSubmitted(false)}
@@ -154,17 +154,16 @@ export default function ContactPage() {
 
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-brand-charcoal mb-1">
-                      Subject
+                      Category / I am a *
                     </label>
                     <select
-                      value={formData.subject}
-                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-brand-border text-brand-charcoal focus:bg-white focus:outline-none focus:border-brand-orange"
+                      value={formData.category}
+                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-brand-border text-brand-charcoal focus:bg-white focus:outline-none focus:border-brand-orange font-medium"
                     >
-                      <option value="School Partnership Inquiry">School Partnership Inquiry</option>
-                      <option value="Student Examination Support">Student Examination Support</option>
-                      <option value="Volunteer Programs">Volunteer Programs</option>
-                      <option value="Media & CSR Sponsorship">Media &amp; CSR Sponsorship</option>
+                      <option value="Student">Student</option>
+                      <option value="Working Professional">Working Professional</option>
+                      <option value="Citizen">Citizen</option>
                     </select>
                   </div>
 
