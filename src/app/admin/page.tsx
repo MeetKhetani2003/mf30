@@ -174,9 +174,9 @@ export default function SuperAdminDashboard() {
   };
 
   const downloadCandidatesCSV = () => {
-    const headers = "Candidate Name,Phone,Email,Class,Section,Riding Level,Scheduled Slot,Delivery Address (For ISI Helmet),Exam Status,Score\n";
+    const headers = "Candidate Name,Phone,Email,Education Level,Riding Level,Scheduled Slot,Delivery Address (For ISI Helmet),Exam Status,Score\n";
     const rows = candidates.map((c) =>
-      `"${c.name}","${c.phone}","${c.email}","${c.standard}","${c.section}","${c.ridingExperience}","${c.slotName}","${(c.address || "").replace(/"/g, '""')}","${c.attempted ? "Completed" : "Enrolled"}","${c.attempted ? c.score + '/30' : 'N/A'}"`
+      `"${c.name}","${c.phone}","${c.email}","${c.standard}","${c.ridingExperience}","${c.slotName}","${(c.address || "").replace(/"/g, '""')}","${c.attempted ? "Completed" : "Enrolled"}","${c.attempted ? c.score + '/30' : 'N/A'}"`
     ).join("\n");
     const blob = new Blob([headers + rows], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -219,9 +219,9 @@ export default function SuperAdminDashboard() {
   };
 
   const downloadHelmetCourierCSV = (batch: any) => {
-    const headers = "Rank,Student Name,Phone,Email,School,Class,Section,Delivery Address,Score,Status\n";
+    const headers = "Rank,Candidate Name,Phone,Email,Education Level,Delivery Address,Score,Status\n";
     const rows = (batch.winners || []).map((w: any) => 
-      `"${w.rank}","${w.name}","${w.phone}","${w.email || ""}","${w.schoolName}","${w.standard}","${w.section}","${(w.address || "").replace(/"/g, '""')}","${w.score}/30","Ready for Dispatch"`
+      `"${w.rank}","${w.name}","${w.phone}","${w.email || ""}","${w.standard}${w.section ? ` - ${w.section}` : ""}","${(w.address || "").replace(/"/g, '""')}","${w.score}/30","Ready for Dispatch"`
     ).join("\n");
     const blob = new Blob([headers + rows], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -699,7 +699,7 @@ export default function SuperAdminDashboard() {
                               <div className="text-[11px] text-slate-500 truncate max-w-[140px]">{c.email || "No email"}</div>
                             </td>
                             <td className="py-3 px-3">
-                              <div className="font-semibold text-slate-900">{c.standard} - {c.section}</div>
+                              <div className="font-semibold text-slate-900">{c.standard}{c.section ? ` - ${c.section}` : ""}</div>
                               <div className="text-[10px] text-brand-orange font-medium truncate max-w-[120px]">{c.ridingExperience}</div>
                             </td>
                             <td className="py-3 px-3">
@@ -1331,7 +1331,7 @@ export default function SuperAdminDashboard() {
                                   </td>
                                   <td className="py-3 px-3 text-slate-700">
                                     <div className="font-medium truncate max-w-[150px]">{winner.schoolName}</div>
-                                    <div className="text-[11px] text-slate-400">{winner.standard} - {winner.section}</div>
+                                    <div className="text-[11px] text-slate-400">{winner.standard}{winner.section ? ` - ${winner.section}` : ""}</div>
                                   </td>
                                   <td className="py-3 px-3 text-slate-800 font-mono text-[11px] max-w-xs">
                                     <span className="p-1.5 rounded bg-slate-100 block border border-slate-200">

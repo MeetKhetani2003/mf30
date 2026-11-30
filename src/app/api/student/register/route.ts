@@ -22,9 +22,9 @@ export async function POST(req: NextRequest) {
       slotId: requestedSlotId,
     } = body;
 
-    if (!name || !phone || !address || !standard || !section) {
+    if (!name || !phone || !address || !standard) {
       return NextResponse.json(
-        { error: "Please provide all required fields: Name, Phone, Delivery Address, Class, and Section." },
+        { error: "Please provide all required fields: Name, Phone, Delivery Address, and Class / Education Level." },
         { status: 400 }
       );
     }
@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
         address: address.trim(),
         email: email ? email.trim() : null,
         standard: standard.trim(),
-        section: section.trim(),
+        section: (section || "").trim(),
         ridingExperience: (ridingExperience || "Learner").trim(),
         schoolId: school.id,
         slotId: targetSlot?.id || null,

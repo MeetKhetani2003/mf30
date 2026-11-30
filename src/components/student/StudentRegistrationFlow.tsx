@@ -73,7 +73,6 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [standard, setStandard] = useState("Class 10");
-  const [section, setSection] = useState("A");
   const [ridingExperience, setRidingExperience] = useState("Learner (Practicing / Cycle)");
   const [consentConfirmed, setConsentConfirmed] = useState(true);
 
@@ -193,7 +192,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
           email,
           address,
           standard,
-          section,
+          section: "",
           ridingExperience,
           slotId: selectedSlotId,
         }),
@@ -349,11 +348,11 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
             )}
 
             <form onSubmit={handleFormNext} className="space-y-5">
-              {/* Row 1: Student Name & Standard/Class */}
+              {/* Row 1: Candidate Name & Education Level (Class 6th to College, Graduate, Non-Graduate) */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 <div className="sm:col-span-6">
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Student Full Name (for Certificate &amp; Award) *
+                    Candidate Full Name (for Certificate &amp; Award) *
                   </label>
                   <input
                     type="text"
@@ -365,36 +364,27 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
                   />
                 </div>
 
-                <div className="sm:col-span-3">
+                <div className="sm:col-span-6">
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Class / Standard *
+                    Class / Education Level *
                   </label>
                   <select
                     value={standard}
                     onChange={(e) => setStandard(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium"
                   >
+                    <option value="Class 6">Class 6th</option>
+                    <option value="Class 7">Class 7th</option>
                     <option value="Class 8">Class 8th</option>
                     <option value="Class 9">Class 9th</option>
                     <option value="Class 10">Class 10th</option>
                     <option value="Class 11">Class 11th</option>
                     <option value="Class 12">Class 12th</option>
-                    <option value="College / Youth">College / Youth</option>
+                    <option value="College / Undergraduate">College / Undergraduate (Diploma / Degree)</option>
+                    <option value="Graduate">Graduate (Completed Bachelor Degree)</option>
+                    <option value="Post-Graduate & Above">Post-Graduate &amp; Above</option>
+                    <option value="Non-Graduate">Non-Graduate</option>
                   </select>
-                </div>
-
-                <div className="sm:col-span-3">
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Section / Roll No *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. A / 24"
-                    value={section}
-                    onChange={(e) => setSection(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  />
                 </div>
               </div>
 

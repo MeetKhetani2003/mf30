@@ -207,7 +207,7 @@ export default function StudentPortalHub() {
                 Welcome, {student.name}
               </h1>
               <p className="text-xs text-brand-gray">
-                {student.school.schoolName} ({student.school.schoolCode}) &bull; {student.standard} - {student.section}
+                {student.standard} &bull; Candidate Code: <span className="font-mono text-brand-orange font-bold">M3F-{student.sessionToken.slice(0, 6).toUpperCase()}</span>
               </p>
             </div>
           </div>
@@ -449,8 +449,8 @@ export default function StudentPortalHub() {
             </div>
 
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-              <span className="text-brand-gray font-medium block">Class &amp; Section</span>
-              <p className="text-brand-charcoal font-semibold">{student.standard} - {student.section}</p>
+              <span className="text-brand-gray font-medium block">Education Level</span>
+              <p className="text-brand-charcoal font-semibold">{student.standard}</p>
             </div>
 
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
@@ -509,8 +509,8 @@ export default function StudentPortalHub() {
                 </div>
               )}
               <div className="flex justify-between border-b border-slate-200/60 pb-2">
-                <span className="text-slate-500">Class &amp; Section:</span>
-                <strong className="text-slate-900">{student.standard} - {student.section}</strong>
+                <span className="text-slate-500">Education Level:</span>
+                <strong className="text-slate-900">{student.standard}</strong>
               </div>
               <div className="flex justify-between border-b border-slate-200/60 pb-2">
                 <span className="text-slate-500">Contact Number:</span>
