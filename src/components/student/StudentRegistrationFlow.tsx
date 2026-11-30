@@ -27,6 +27,7 @@ import {
   Award,
   AlertCircle,
   Lock,
+  MessageCircle,
 } from "lucide-react";
 
 interface SlotOption {
@@ -52,8 +53,8 @@ interface Props {
 }
 
 export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
-  // Phase 1: Video -> Video Completion Modal -> Phase 2: Form -> Phase 3: Slot Pick -> Phase 4: Confirmed
-  const [phase, setPhase] = useState<"video" | "form" | "slot" | "success">("video");
+  // Sequence: Phase 1: Form -> Phase 2: Video -> Modal Confirmation -> Phase 3: Slot Pick -> Phase 4: Exam Link & Updates
+  const [phase, setPhase] = useState<"form" | "video" | "slot" | "success">("form");
 
   // Video State
   const [videoWatched, setVideoWatched] = useState(false);
@@ -139,10 +140,26 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
     return () => clearInterval(interval);
   }, [phase, videoWatched]);
 
-  // Handler: video finished modal confirmation
-  const handleReadyToRegister = () => {
+  // Handler: Step 1 Form Complete -> Proceed to Step 2 Video
+  const handleFormNext = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fullName.trim() || !phone.trim() || !email.trim() || !address.trim()) {
+      setErrorMessage("Please fill all required fields (Full Name, Mobile Number, Email, Delivery Address).");
+      return;
+    }
+    if (!consentConfirmed) {
+      setErrorMessage("Please confirm parent/guardian consent to proceed.");
+      return;
+    }
+    setErrorMessage(null);
+    setPhase("video");
+    window.scrollTo({ top: 300, behavior: "smooth" });
+  };
+
+  // Handler: Step 2 Video finished modal confirmation -> Proceed to Step 3 Slot Pick
+  const handleReadyToSelectSlot = () => {
     setShowVideoModal(false);
-    setPhase("form");
+    setPhase("slot");
     window.scrollTo({ top: 300, behavior: "smooth" });
   };
 
@@ -153,27 +170,11 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
     setVideoPlaying(true);
   };
 
-  // Skip video for testing evaluator
+  // Skip video for quick review / testing evaluator
   const handleQuickPreviewVideo = () => {
     setVideoProgress(100);
     setVideoWatched(true);
     setShowVideoModal(true);
-  };
-
-  // Submit Registration Form -> Proceed to Slot
-  const handleFormNext = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!fullName.trim() || !phone.trim() || !address.trim()) {
-      setErrorMessage("Please fill all required fields (Name, Phone, Delivery Address).");
-      return;
-    }
-    if (!consentConfirmed) {
-      setErrorMessage("Please confirm parent/guardian consent to proceed.");
-      return;
-    }
-    setErrorMessage(null);
-    setPhase("slot");
-    window.scrollTo({ top: 300, behavior: "smooth" });
   };
 
   // Confirm Slot & Finalize Registration
@@ -248,7 +249,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
               </h1>
 
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Watch the mandatory road safety training video, register your student profile, and select your monthly examination slot. 
+                Fill in your student registration profile, complete the road safety training video, and select your monthly examination slot (9th, 18th &amp; 27th at 7:00 PM IST).
               </p>
 
               {/* Prize Highlight Box */}
@@ -268,24 +269,24 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
 
               {/* Progress Step Pills */}
               <div className="pt-2 flex items-center gap-2 sm:gap-3 text-xs font-medium text-slate-500 overflow-x-auto">
-                <span className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 ${phase === "video" ? "bg-brand-orange text-white font-bold" : "bg-slate-100 text-slate-700"}`}>
-                  <Play className="w-3 h-3" />
-                  <span>1. Watch Video</span>
-                </span>
-                <span className="text-slate-300">→</span>
                 <span className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 ${phase === "form" ? "bg-brand-orange text-white font-bold" : "bg-slate-100 text-slate-700"}`}>
                   <User className="w-3 h-3" />
-                  <span>2. Student Form</span>
+                  <span>1. Student Form</span>
+                </span>
+                <span className="text-slate-300">→</span>
+                <span className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 ${phase === "video" ? "bg-brand-orange text-white font-bold" : "bg-slate-100 text-slate-700"}`}>
+                  <Play className="w-3 h-3" />
+                  <span>2. Watch Video</span>
                 </span>
                 <span className="text-slate-300">→</span>
                 <span className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 ${phase === "slot" ? "bg-brand-orange text-white font-bold" : "bg-slate-100 text-slate-700"}`}>
                   <Calendar className="w-3 h-3" />
-                  <span>3. Pick 10/20/30 Slot</span>
+                  <span>3. Pick Date (9, 18, 27)</span>
                 </span>
                 <span className="text-slate-300">→</span>
                 <span className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 ${phase === "success" ? "bg-emerald-600 text-white font-bold" : "bg-slate-100 text-slate-700"}`}>
                   <CheckCircle2 className="w-3 h-3" />
-                  <span>4. Exam Link Sent</span>
+                  <span>4. Exam Link &amp; Updates</span>
                 </span>
               </div>
             </div>
@@ -324,154 +325,25 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
         </div>
 
         {/* ========================================================= */}
-        {/* PHASE 1: MANDATORY VIDEO FIRST (FORM HIDDEN INITIALLY)    */}
-        {/* ========================================================= */}
-        {phase === "video" && (
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-              <div>
-                <span className="text-xs font-bold text-brand-orange uppercase tracking-wider">Step 1 of 3 • Mandatory Training</span>
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
-                  Road Safety Orientation Video
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                  You must watch this certified instruction module completely before unlocking student registration.
-                </p>
-              </div>
-
-              {/* Evaluator Quick Skip Button */}
-              <button
-                type="button"
-                onClick={handleQuickPreviewVideo}
-                className="text-xs font-medium text-slate-500 hover:text-brand-orange bg-slate-50 hover:bg-orange-50 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 self-end sm:self-center"
-              >
-                <Sparkles className="w-3 h-3 text-brand-orange" />
-                <span>Simulate Finish (Tester)</span>
-              </button>
-            </div>
-
-            {/* Video Container with DRM & Anti-Share Overlay Protection */}
-            <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-lg border border-slate-800">
-              <iframe
-                src="https://www.youtube.com/embed/Z0o2Bw8U_50?enablejsapi=1&rel=0&modestbranding=1&controls=1"
-                title="Mission 3F Road Safety Video Session"
-                className="w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-
-              {/* Watermark Protection Shield */}
-              <div className="absolute top-4 left-4 pointer-events-none bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                <span className="text-white text-xs font-medium tracking-wide">
-                  Mission 3F • Protected Road Safety Stream
-                </span>
-              </div>
-            </div>
-
-            {/* Progress Bar & Status */}
-            <div className="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-                  <Play className="w-3.5 h-3.5 text-brand-orange" />
-                  <span>Orientation Progress</span>
-                </span>
-                <span className="font-mono text-brand-orange font-bold">
-                  {Math.min(100, Math.round(videoProgress))}%
-                </span>
-              </div>
-
-              <div className="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
-                <div
-                  className="bg-brand-orange h-2.5 rounded-full transition-all duration-300"
-                  style={{ width: `${Math.min(100, videoProgress)}%` }}
-                />
-              </div>
-
-              <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-                <span>Registration form unlocks automatically when video ends.</span>
-                {videoWatched && (
-                  <button
-                    onClick={() => setShowVideoModal(true)}
-                    className="text-brand-orange font-bold underline hover:text-orange-700"
-                  >
-                    Open Confirmation Modal →
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================= */}
-        {/* VIDEO COMPLETION CONFIRMATION MODAL                       */}
-        {/* ========================================================= */}
-        {showVideoModal && (
-          <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-orange-100 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200 shadow-sm">
-                <CheckCircle2 className="w-8 h-8" />
-              </div>
-
-              <div className="space-y-2">
-                <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">
-                  Instruction Module Completed
-                </span>
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900">
-                  Ready for Student Registration?
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed bg-orange-50/70 p-4 rounded-xl border border-orange-200 text-brand-charcoal italic">
-                  &ldquo;Maine video jo hai, wo dekh li hai. Ab main aage proceed karne ke liye ready hoon, registration ke liye ready hoon.&rdquo;
-                </p>
-              </div>
-
-              <div className="space-y-3 pt-2">
-                <button
-                  type="button"
-                  onClick={handleReadyToRegister}
-                  className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#FF8A00] to-[#FF6A00] hover:from-[#FF6A00] hover:to-[#E65F00] text-white font-bold text-sm shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.01]"
-                >
-                  <span>I am Ready — Proceed to Registration</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleReplayVideo}
-                  className="w-full py-3 px-6 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Watch Video Again / Not Ready Yet</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================= */}
-        {/* PHASE 2: STUDENT REGISTRATION FORM                        */}
+        {/* PHASE 1: STUDENT REGISTRATION FORM FIRST                  */}
         {/* ========================================================= */}
         {phase === "form" && (
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
-                <span className="text-xs font-bold text-brand-orange uppercase tracking-wider">Step 2 of 3 • Student Enrollment</span>
+                <span className="text-xs font-bold text-brand-orange uppercase tracking-wider">Step 1 of 4 • Student Registration Profile</span>
                 <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
                   Candidate Registration Details
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                  Provide your official details. Delivery address is required for ISI helmet dispatch (Top 10 winners).
+                  Provide your official details. Full delivery address is required for ISI helmet dispatch (Top 10 winners).
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setPhase("video")}
-                className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 font-medium"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Re-watch Video</span>
-              </button>
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-xs font-bold text-brand-orange">
+                <User className="w-3.5 h-3.5" />
+                <span>Step 1: Fill Profile</span>
+              </span>
             </div>
 
             {errorMessage && (
@@ -578,7 +450,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
                     className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
                   />
                   <span className="text-[11px] text-slate-500 block mt-1">
-                    Exam link, personalized code, and result card will be sent to this email.
+                    Exam link, candidate code, and official updates will be sent to this email.
                   </span>
                 </div>
 
@@ -595,7 +467,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
                     className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
                   />
                   <span className="text-[11px] text-slate-500 block mt-1">
-                    Used for courier dispatch contact and slot reminders.
+                    Used for courier dispatch contact and slot WhatsApp updates.
                   </span>
                 </div>
               </div>
@@ -649,17 +521,176 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
                 </span>
               </label>
 
-              {/* Form Action */}
+              {/* Form Action: Submit Form -> Proceed to Video */}
               <div className="pt-4 flex justify-end">
                 <button
                   type="submit"
                   className="py-3 px-8 rounded-xl bg-gradient-to-r from-[#FF8A00] to-[#FF6A00] hover:from-[#FF6A00] hover:to-[#E65F00] text-white font-bold text-sm shadow-md shadow-orange-500/20 flex items-center gap-2 transition-all hover:scale-[1.01]"
                 >
-                  <span>Proceed to Select Exam Date (9th, 18th &amp; 27th @ 7:00 PM)</span>
+                  <span>Proceed to Road Safety Video (Step 2)</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </form>
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* PHASE 2: ROAD SAFETY ORIENTATION VIDEO                    */}
+        {/* ========================================================= */}
+        {phase === "video" && (
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <span className="text-xs font-bold text-brand-orange uppercase tracking-wider">Step 2 of 4 • Road Safety Orientation</span>
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                  Watch Road Safety Video Session
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                  Watch this certified road safety instructional session before picking your exam slot date.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 self-end sm:self-center">
+                <button
+                  type="button"
+                  onClick={() => setPhase("form")}
+                  className="text-xs text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 font-medium"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Form</span>
+                </button>
+
+                {/* Evaluator Quick Skip Button */}
+                <button
+                  type="button"
+                  onClick={handleQuickPreviewVideo}
+                  className="text-xs font-medium text-slate-500 hover:text-brand-orange bg-slate-50 hover:bg-orange-50 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5"
+                >
+                  <Sparkles className="w-3 h-3 text-brand-orange" />
+                  <span>Simulate Finish (Tester)</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Video Container with DRM & Anti-Share Overlay Protection */}
+            <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-lg border border-slate-800">
+              <iframe
+                src="https://www.youtube.com/embed/Z0o2Bw8U_50?enablejsapi=1&rel=0&modestbranding=1&controls=1"
+                title="Mission 3F Road Safety Video Session"
+                className="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+
+              {/* Watermark Protection Shield */}
+              <div className="absolute top-4 left-4 pointer-events-none bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                <span className="text-white text-xs font-medium tracking-wide">
+                  Mission 3F • Protected Road Safety Stream
+                </span>
+              </div>
+            </div>
+
+            {/* Progress Bar & Status */}
+            <div className="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-700 flex items-center gap-1.5">
+                  <Play className="w-3.5 h-3.5 text-brand-orange" />
+                  <span>Orientation Progress</span>
+                </span>
+                <span className="font-mono text-brand-orange font-bold">
+                  {Math.min(100, Math.round(videoProgress))}%
+                </span>
+              </div>
+
+              <div className="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                <div
+                  className="bg-brand-orange h-2.5 rounded-full transition-all duration-300"
+                  style={{ width: `${Math.min(100, videoProgress)}%` }}
+                />
+              </div>
+
+              <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                <span>Examination date selection unlocks automatically when video ends.</span>
+                {videoWatched && (
+                  <button
+                    onClick={() => setShowVideoModal(true)}
+                    className="text-brand-orange font-bold underline hover:text-orange-700"
+                  >
+                    Open Confirmation Modal →
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* If video watched, show direct action to proceed to Step 3 */}
+            {videoWatched && (
+              <div className="pt-2 flex items-center justify-between border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setPhase("form")}
+                  className="text-xs text-slate-600 hover:text-slate-900 flex items-center gap-1 font-medium"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Edit Form Details</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleReadyToSelectSlot}
+                  className="py-3 px-6 rounded-xl bg-gradient-to-r from-[#FF8A00] to-[#FF6A00] hover:from-[#FF6A00] hover:to-[#E65F00] text-white font-bold text-xs sm:text-sm shadow-md shadow-orange-500/20 flex items-center gap-2 transition-all hover:scale-[1.01]"
+                >
+                  <span>Proceed to Pick Exam Date (9th, 18th &amp; 27th)</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* VIDEO COMPLETION CONFIRMATION MODAL                       */}
+        {/* ========================================================= */}
+        {showVideoModal && (
+          <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-orange-100 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
+              <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200 shadow-sm">
+                <CheckCircle2 className="w-8 h-8" />
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">
+                  Road Safety Video Completed
+                </span>
+                <h3 className="text-xl sm:text-2xl font-bold text-slate-900">
+                  Ready to Pick Examination Date?
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed bg-orange-50/70 p-4 rounded-xl border border-orange-200 text-brand-charcoal italic">
+                  &ldquo;Maine video jo hai, wo dekh li hai. Ab main aage proceed karne ke liye ready hoon, exam date pick karne ke liye ready hoon.&rdquo;
+                </p>
+              </div>
+
+              <div className="space-y-3 pt-2">
+                <button
+                  type="button"
+                  onClick={handleReadyToSelectSlot}
+                  className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#FF8A00] to-[#FF6A00] hover:from-[#FF6A00] hover:to-[#E65F00] text-white font-bold text-sm shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.01]"
+                >
+                  <span>I am Ready — Select Exam Date (9th, 18th, 27th)</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleReplayVideo}
+                  className="w-full py-3 px-6 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Watch Video Again / Not Ready Yet</span>
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
@@ -670,7 +701,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
-                <span className="text-xs font-bold text-brand-orange uppercase tracking-wider">Step 3 of 3 • Pick Your Examination Slot</span>
+                <span className="text-xs font-bold text-brand-orange uppercase tracking-wider">Step 3 of 4 • Pick Your Examination Date</span>
                 <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
                   Fixed Date &amp; Time Selection
                 </h2>
@@ -681,11 +712,11 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
 
               <button
                 type="button"
-                onClick={() => setPhase("form")}
+                onClick={() => setPhase("video")}
                 className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 font-medium"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Edit Form</span>
+                <span>Re-watch Video</span>
               </button>
             </div>
 
@@ -774,10 +805,10 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
             <div className="pt-4 flex items-center justify-between">
               <button
                 type="button"
-                onClick={() => setPhase("form")}
+                onClick={() => setPhase("video")}
                 className="py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors"
               >
-                ← Back to Details
+                ← Back to Video
               </button>
 
               <button
@@ -787,10 +818,10 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
                 className="py-3.5 px-8 rounded-xl bg-gradient-to-r from-[#FF8A00] to-[#FF6A00] hover:from-[#FF6A00] hover:to-[#E65F00] text-white font-bold text-sm shadow-md shadow-orange-500/20 flex items-center gap-2 transition-all hover:scale-[1.01] disabled:opacity-50"
               >
                 {submitting ? (
-                  <span>Generating Code &amp; Sending Email...</span>
+                  <span>Generating Code &amp; Sending Exam Link...</span>
                 ) : (
                   <>
-                    <span>Confirm Slot &amp; Send Invitation Link</span>
+                    <span>Confirm Date &amp; Get Exam Link</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -800,7 +831,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
         )}
 
         {/* ========================================================= */}
-        {/* PHASE 4: SUCCESS CONFIRMATION & MAGIC LINK ACCESS         */}
+        {/* PHASE 4: SUCCESS EXAM LINK & WHATSAPP / MAIL UPDATES      */}
         {/* ========================================================= */}
         {phase === "success" && confirmedData && (
           <div className="bg-white rounded-2xl border border-emerald-200 shadow-md p-6 sm:p-10 space-y-6 text-center">
@@ -810,18 +841,18 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
 
             <div className="space-y-2 max-w-xl mx-auto">
               <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">
-                Registration Confirmed &bull; Invitation Dispatched
+                Step 4 of 4 &bull; Registration Confirmed &amp; Exam Link Ready
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
                 You are registered for Mission 3F!
               </h2>
               <p className="text-sm text-slate-600">
-                We have emailed your personalized examination link and access code to <strong>{email}</strong>.
+                Your examination link has been generated and dispatched to <strong>{email}</strong>.
               </p>
             </div>
 
             {/* Candidate Card */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 max-w-lg mx-auto text-left space-y-3">
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 max-w-xl mx-auto text-left space-y-3">
               <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                 <span className="text-xs text-slate-500 uppercase font-semibold">Candidate Code</span>
                 <span className="font-mono font-bold text-brand-orange text-lg tracking-wider">
@@ -846,7 +877,10 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
             </div>
 
             {/* Direct Link Box */}
-            <div className="max-w-lg mx-auto space-y-3">
+            <div className="max-w-xl mx-auto space-y-3">
+              <label className="block text-xs font-bold text-slate-700 text-left">
+                Your Personal Examination Access Link:
+              </label>
               <div className="flex items-center gap-2 p-2 bg-slate-100 rounded-xl border border-slate-300">
                 <input
                   type="text"
@@ -873,8 +907,73 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
               </Link>
             </div>
 
+            {/* ========================================================= */}
+            {/* UPDATES SECTION: WHATSAPP GROUP JOIN & MAIL UPDATES       */}
+            {/* ========================================================= */}
+            <div className="max-w-xl mx-auto space-y-4 pt-2">
+              {/* WhatsApp Group Join Card */}
+              <div className="bg-[#E7F8EE] border-2 border-emerald-400 rounded-2xl p-5 text-left flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-12 h-12 rounded-xl bg-[#25D366] text-white flex items-center justify-center flex-shrink-0 shadow-md">
+                    <MessageCircle className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                        Join WhatsApp Group for Updates
+                      </h4>
+                      <span className="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        Live Alerts
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                      Join our official student group for exam countdown alerts, 6:45 PM room unlock reminders on the 9th, 18th &amp; 27th, and Top 10 ISI Helmet winner announcements.
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="https://chat.whatsapp.com/Mission3FRoadSafety"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-transform hover:scale-105 flex-shrink-0"
+                >
+                  <span>Join WhatsApp Group</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
+
+              {/* Mail for Updates Card */}
+              <div className="bg-sky-50 border-2 border-sky-300 rounded-2xl p-5 text-left flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-12 h-12 rounded-xl bg-sky-600 text-white flex items-center justify-center flex-shrink-0 shadow-md">
+                    <Mail className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                        Mail Dispatched for Exam Updates
+                      </h4>
+                      <span className="bg-sky-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        Check Inbox
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                      Official access link and instructions have been emailed to <strong className="text-slate-900">{email}</strong>. Please check your Inbox and Spam folder. Future score updates and certificate links will also arrive here.
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={`mailto:${email}`}
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white hover:bg-sky-100 border border-sky-300 text-sky-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors flex-shrink-0"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Check Mail</span>
+                </a>
+              </div>
+            </div>
+
             <div className="pt-4 text-xs text-slate-500">
-              Mahal Welfare Services &bull; Save this URL to access your examination on your scheduled day.
+              Mahal Welfare Services &bull; Nangal (Est. 2011) &amp; Canada (Est. 2021) &bull; Save this URL to access your examination.
             </div>
           </div>
         )}

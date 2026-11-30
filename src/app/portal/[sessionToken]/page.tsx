@@ -24,6 +24,8 @@ import {
   Lock,
   Unlock,
   Sparkles,
+  Mail,
+  MessageCircle,
 } from "lucide-react";
 
 interface SlotData {
@@ -239,8 +241,75 @@ export default function StudentPortalHub() {
             </div>
           </div>
           <span className="hidden sm:inline-block px-3 py-1 bg-white text-amber-800 border border-amber-300 rounded-full text-xs font-bold">
-            10 / 20 / 30 Batches
+            9th / 18th / 27th Batches
           </span>
+        </div>
+
+        {/* ========================================================= */}
+        {/* WHATSAPP & EMAIL UPDATES CARDS                            */}
+        {/* ========================================================= */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* WhatsApp Group Join Card */}
+          <div className="bg-[#E7F8EE] border-2 border-emerald-400 rounded-2xl p-5 text-left flex flex-col justify-between gap-4 shadow-sm">
+            <div className="flex items-start gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-[#25D366] text-white flex items-center justify-center flex-shrink-0 shadow-md">
+                <MessageCircle className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Join WhatsApp Group for Updates
+                  </h4>
+                  <span className="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    Live
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Join our official WhatsApp group for exam reminders, 6:45 PM room unlock alerts on the 9th, 18th &amp; 27th, and Top 10 ISI Helmet winner announcements.
+                </p>
+              </div>
+            </div>
+            <a
+              href="https://chat.whatsapp.com/Mission3FRoadSafety"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-transform hover:scale-[1.02]"
+            >
+              <span>Join WhatsApp Group</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          {/* Mail for Updates Card */}
+          <div className="bg-sky-50 border-2 border-sky-300 rounded-2xl p-5 text-left flex flex-col justify-between gap-4 shadow-sm">
+            <div className="flex items-start gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center flex-shrink-0 shadow-md">
+                <Mail className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Check Email for Updates
+                  </h4>
+                  <span className="bg-sky-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    Active
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Exam link and candidate notifications are dispatched to <strong className="text-slate-900">{student.email || student.phone}</strong>. Please check your inbox and spam folder for official batch announcements.
+                </p>
+              </div>
+            </div>
+            {student.email && (
+              <a
+                href={`mailto:${student.email}`}
+                className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-sky-100 border border-sky-300 text-sky-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>Check Your Mail</span>
+              </a>
+            )}
+          </div>
         </div>
 
         {/* ========================================================= */}
