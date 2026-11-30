@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
         fullName: fullName.trim(),
         email: email.toLowerCase().trim(),
         phone: phone.trim(),
-        occupation: occupation || "Student / Community Ambassador",
+        occupation: occupation || "Student",
         ageConfirmed: true,
         domainInterest: domainInterest || "School Road Safety Workshops",
         availability: availability || "Flexible / Weekends",

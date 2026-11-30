@@ -23,7 +23,7 @@ export default function VolunteerPage() {
     email: "",
     phone: "",
     city: "",
-    occupation: "Student / Youth Leader",
+    occupation: "Student",
     domainInterest: "School Outreach & Classroom Education",
     availability: "Flexible / Weekends",
     motivation: "",
@@ -243,11 +243,9 @@ export default function VolunteerPage() {
                           onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
                           className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
                         >
-                          <option value="School Student Ambassador">School Student Ambassador</option>
-                          <option value="College Youth Leader">College Youth Leader</option>
-                          <option value="Teacher / Academician">Teacher / Academician</option>
+                          <option value="Student">Student</option>
                           <option value="Working Professional">Working Professional</option>
-                          <option value="Citizen Road Safety Advocate">Citizen Road Safety Advocate</option>
+                          <option value="Citizen">Citizen</option>
                         </select>
                       </div>
                     </div>
