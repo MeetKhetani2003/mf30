@@ -37,9 +37,14 @@ export default function HomePage() {
                   <span>Mahal Welfare Society &bull; Nangal (2011) &amp; Canada (2021)</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-slate-900 tracking-tight leading-[1.2]">
-                  Mission-3F(Full-Face-Facts): <span className="text-brand-orange">Grassroots Service</span> &bull; Global Reach &bull; Safer Roads
-                </h1>
+                <div className="space-y-1.5">
+                  <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-slate-900 tracking-tight leading-[1.2]">
+                    Mission-3F <span className="text-brand-orange font-bold text-2xl sm:text-3xl lg:text-[34px]">(Full &bull; Face &bull; Fact)</span>
+                  </h1>
+                  <p className="text-sm sm:text-base lg:text-lg font-semibold text-slate-700 tracking-wide">
+                    <span className="text-brand-orange">Grassroots Service</span> &bull; Global Reach &bull; Safer Roads
+                  </p>
+                </div>
 
                 <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0 font-normal">
                   Mission-3F unites Mahal Welfare Services, Nangal (est. 2011) and Mahal Welfare Society, Canada (est. 2021) to turn community compassion into lasting action worldwide. Together, we support environmental care, youth well-being, women&apos;s leadership, senior citizens, and road safety.
