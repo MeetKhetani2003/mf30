@@ -159,7 +159,7 @@ export async function POST(req: NextRequest) {
             </div>
 
             <div style="text-align: center; font-size: 12px; color: #94a3b8;">
-              <p style="margin: 0;">Mahal Welfare Society • Mission-3F (Full • Face • Fact)</p>
+              <p style="margin: 0;">Mahal Welfare Society • Mission-3F (Full • Face • Facts)</p>
               <p style="margin: 4px 0 0;">Dedicated to Zero Fatalities on Indian Roads.</p>
             </div>
           </div>

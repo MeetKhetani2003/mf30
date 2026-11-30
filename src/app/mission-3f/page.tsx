@@ -20,9 +20,9 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Mission-3F — Full | Face | Fact | Mahal Welfare Society",
+  title: "Mission-3F — Full | Face | Facts | Mahal Welfare Society",
   description:
-    "Discover Mission-3F by Mahal Welfare Society: Full, Face, and Fact road safety education, monthly online assessments (9th, 18th, 27th), and our Traffic Soldier movement.",
+    "Discover Mission-3F by Mahal Welfare Society: Full, Face, and Facts road safety education, monthly online assessments (9th, 18th, 27th), and our Traffic Soldier movement.",
 };
 
 export default function Mission3FPage() {
@@ -47,7 +47,7 @@ export default function Mission3FPage() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
-            The Three Pillars of <span className="text-brand-orange">Mission-3F</span>: Full &bull; Face &bull; Fact
+            The Three Pillars of <span className="text-brand-orange">Mission-3F</span>: Full &bull; Face &bull; Facts
           </h1>
 
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
@@ -72,7 +72,7 @@ export default function Mission3FPage() {
           </div>
         </div>
 
-        {/* The 3 Pillars In Detail: FULL • FACE • FACT */}
+        {/* The 3 Pillars In Detail: FULL • FACE • FACTS */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Pillar 1: FULL */}
           <div className="bg-white rounded-3xl border border-slate-200 p-8 space-y-4 border-t-4 border-t-brand-orange shadow-xs">
@@ -134,7 +134,7 @@ export default function Mission3FPage() {
             </ul>
           </div>
 
-          {/* Pillar 3: FACT */}
+          {/* Pillar 3: FACTS */}
           <div className="bg-white rounded-3xl border border-slate-200 p-8 space-y-4 border-t-4 border-t-emerald-500 shadow-xs">
             <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
               <Target className="w-7 h-7" />
@@ -143,7 +143,7 @@ export default function Mission3FPage() {
               Pillar 03
             </span>
             <h2 className="text-2xl font-bold text-slate-900">
-              FACT &mdash; Evidence-Based Discipline
+              FACTS &mdash; Evidence-Based Discipline
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Replacing negligence with indisputable road safety facts. Speeding multiplies stopping distance by the square of velocity (\(v^2\)), mobile phone distractions increase crash risk 4-fold, and sober driving saves countless lives.

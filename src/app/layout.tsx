@@ -4,9 +4,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Mahal Welfare Society | Mission-3F — Full • Face • Fact",
+  title: "Mahal Welfare Society | Mission-3F — Full • Face • Facts",
   description:
-    "Official Mission-3F Road Safety Portal by Mahal Welfare Society: Nangal (Est. 2011) & Canada (Est. 2021). Full • Face • Fact road safety curriculum, monthly assessments (9th, 18th, 27th), and Traffic Soldier movement.",
+    "Official Mission-3F Road Safety Portal by Mahal Welfare Society: Nangal (Est. 2011) & Canada (Est. 2021). Full • Face • Facts road safety curriculum, monthly assessments (9th, 18th, 27th), and Traffic Soldier movement.",
   icons: {
     icon: "/images/mahal-welfare-logo.png",
     apple: "/images/mahal-welfare-logo.png",

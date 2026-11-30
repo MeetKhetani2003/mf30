@@ -39,7 +39,7 @@ export default function HomePage() {
 
                 <div className="space-y-1.5">
                   <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-slate-900 tracking-tight leading-[1.2]">
-                    Mission-3F <span className="text-brand-orange font-bold text-2xl sm:text-3xl lg:text-[34px]">(Full &bull; Face &bull; Fact)</span>
+                    Mission-3F <span className="text-brand-orange font-bold text-2xl sm:text-3xl lg:text-[34px]">(Full &bull; Face &bull; Facts)</span>
                   </h1>
                   <p className="text-sm sm:text-base lg:text-lg font-semibold text-slate-700 tracking-wide">
                     <span className="text-brand-orange">Grassroots Service</span> &bull; Global Reach &bull; Safer Roads
@@ -72,7 +72,7 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              {/* Three Pillars: Full • Face • Fact */}
+              {/* Three Pillars: Full • Face • Facts */}
               <div className="pt-4 border-t border-slate-200">
                 <div className="grid grid-cols-3 gap-2 sm:gap-4">
                   <div className="flex items-center gap-2 justify-center lg:justify-start">
@@ -100,7 +100,7 @@ export default function HomePage() {
                       <Target className="w-4 h-4" />
                     </div>
                     <div className="text-left">
-                      <p className="text-xs font-bold text-slate-900">Fact</p>
+                      <p className="text-xs font-bold text-slate-900">Facts</p>
                       <p className="text-[11px] text-slate-500">Real Safety Facts</p>
                     </div>
                   </div>
@@ -197,7 +197,7 @@ export default function HomePage() {
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-brand-orange uppercase tracking-wider">
-                    Full &bull; Face &bull; Fact
+                    Full &bull; Face &bull; Facts
                   </span>
                   <h3 className="text-lg font-bold text-slate-900 group-hover:text-brand-orange transition-colors">
                     Mission-3F

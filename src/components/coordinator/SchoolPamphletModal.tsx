@@ -105,7 +105,7 @@ export default function SchoolPamphletModal({
                 Road Safety Education &amp; Digital Examination
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Mission 3F: Full • Face • Fact — Certified Youth Road Safety Campaign
+                Mission 3F: Full • Face • Facts — Certified Youth Road Safety Campaign
               </p>
             </div>
 

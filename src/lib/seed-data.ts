@@ -303,11 +303,11 @@ export const ROAD_SAFETY_30_MCQS: SeedQuestion[] = [
   {
     questionText: "What does '3F' stand for in Mahal Welfare Society's Mission-3F Road Safety Movement?",
     optionA: "Fast, Furious & Fearless",
-    optionB: "Full • Face • Fact (Full helmet coverage, Face/chin safety, and Fact-based road discipline)",
+    optionB: "Full • Face • Facts (Full helmet coverage, Face/chin safety, and Fact-based road discipline)",
     optionC: "Focus, Force & Friction",
     optionD: "Fleet, Fuel & Financial Savings",
     correctOption: "B",
     category: "3F Road Safety Core Principles",
-    explanation: "Mission-3F stands for Full, Face, and Fact: full certified helmet protection, safeguarding the face and jaw against catastrophic trauma, and adhering to evidence-based road safety facts."
+    explanation: "Mission-3F stands for Full, Face, and Facts: full certified helmet protection, safeguarding the face and jaw against catastrophic trauma, and adhering to evidence-based road safety facts."
   }
 ];
