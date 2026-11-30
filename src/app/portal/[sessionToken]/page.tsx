@@ -502,10 +502,12 @@ export default function StudentPortalHub() {
                 <span className="text-slate-500">Candidate Name:</span>
                 <strong className="text-slate-900">{student.name}</strong>
               </div>
-              <div className="flex justify-between border-b border-slate-200/60 pb-2">
-                <span className="text-slate-500">School:</span>
-                <strong className="text-slate-900">{student.school.schoolName}</strong>
-              </div>
+              {student.email && (
+                <div className="flex justify-between border-b border-slate-200/60 pb-2">
+                  <span className="text-slate-500">Email Address:</span>
+                  <strong className="text-slate-900">{student.email}</strong>
+                </div>
+              )}
               <div className="flex justify-between border-b border-slate-200/60 pb-2">
                 <span className="text-slate-500">Class &amp; Section:</span>
                 <strong className="text-slate-900">{student.standard} - {student.section}</strong>

@@ -62,15 +62,12 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
   const [videoProgress, setVideoProgress] = useState(0);
   const [videoPlaying, setVideoPlaying] = useState(true);
 
-  // Available Slots & Schools
+  // Available Slots
   const [slots, setSlots] = useState<SlotOption[]>([]);
-  const [schools, setSchools] = useState<SchoolItem[]>([]);
   const [loadingConfig, setLoadingConfig] = useState(true);
   const [selectedSlotId, setSelectedSlotId] = useState<string>("");
 
   // Registration Form State
-  const [schoolChoice, setSchoolChoice] = useState(initialSchoolCode || "XAV-DEL-101");
-  const [customSchoolName, setCustomSchoolName] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -97,9 +94,9 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
 
   // QR Code URL
   const qrTargetUrl = typeof window !== "undefined" ? window.location.href : "https://mission3f.org/students";
-  const qrEndpoint = `/api/school/${schoolChoice || "XAV-DEL-101"}/qr?format=png`;
+  const qrEndpoint = `/api/school/M3F/qr?format=png`;
 
-  // Fetch slots and schools on mount
+  // Fetch slots on mount
   useEffect(() => {
     async function loadConfig() {
       try {
@@ -107,7 +104,6 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
         if (res.ok) {
           const data = await res.json();
           setSlots(data.slots || []);
-          setSchools(data.schools || []);
           if (data.slots && data.slots.length > 0) {
             setSelectedSlotId(data.slots[0].id);
           }
@@ -191,8 +187,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          schoolCode: schoolChoice === "OTHER" ? "" : schoolChoice,
-          schoolNameCustom: schoolChoice === "OTHER" ? customSchoolName : undefined,
+          schoolCode: initialSchoolCode || "",
           name: fullName,
           phone,
           email,
@@ -295,7 +290,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
             <div className="lg:col-span-4 bg-slate-50 rounded-2xl p-4 border border-slate-200 text-center flex flex-col items-center justify-center space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
                 <QrCode className="w-4 h-4 text-brand-orange" />
-                <span>School &amp; Notice Board QR Code</span>
+                <span>Quick Registration QR Code</span>
               </div>
 
               {/* QR Image */}
@@ -309,12 +304,12 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
               </div>
 
               <p className="text-[11px] text-slate-500 max-w-[200px]">
-                Scan with mobile camera to register or print on school circulars.
+                Scan with mobile camera to register for the monthly road safety exam.
               </p>
 
               <a
                 href={`${qrEndpoint}&download=true`}
-                download={`Mission-3F-Registration-QR-${schoolChoice || "School"}.png`}
+                download="Mission-3F-Registration-QR.png"
                 className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 bg-white hover:bg-slate-100 text-brand-charcoal text-xs font-semibold rounded-xl border border-slate-300 shadow-xs transition-colors"
               >
                 <Download className="w-3.5 h-3.5 text-brand-orange" />
@@ -354,39 +349,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
             )}
 
             <form onSubmit={handleFormNext} className="space-y-5">
-              {/* Row 1: School Selection */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  School / Educational Institute *
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <select
-                    value={schoolChoice}
-                    onChange={(e) => setSchoolChoice(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  >
-                    {schools.map((sch) => (
-                      <option key={sch.schoolCode} value={sch.schoolCode}>
-                        {sch.schoolName} ({sch.schoolCode})
-                      </option>
-                    ))}
-                    <option value="OTHER">Other / My School is not listed</option>
-                  </select>
-
-                  {schoolChoice === "OTHER" && (
-                    <input
-                      type="text"
-                      placeholder="Enter Full School Name"
-                      value={customSchoolName}
-                      onChange={(e) => setCustomSchoolName(e.target.value)}
-                      required
-                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    />
-                  )}
-                </div>
-              </div>
-
-              {/* Row 2: Student Name & Standard/Class */}
+              {/* Row 1: Student Name & Standard/Class */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 <div className="sm:col-span-6">
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
