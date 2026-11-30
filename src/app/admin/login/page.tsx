@@ -43,22 +43,24 @@ export default function AdminLoginPage() {
     <div className="min-h-screen py-16 px-4 sm:px-6 bg-brand-soft-white flex items-center justify-center">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center space-y-3">
-          <Image
-            src="/images/mission-3f-logo.png"
-            alt="Mission 3F Logo"
-            width={200}
-            height={126}
-            className="h-14 sm:h-16 w-auto mx-auto object-contain"
-            priority
-          />
-          <span className="text-xs font-bold uppercase tracking-widest text-brand-orange">
-            Mahal Welfare Services • Est. 2011
-          </span>
+          <div className="relative h-16 w-16 sm:h-20 sm:w-20 mx-auto rounded-full overflow-hidden shadow-sm border border-slate-200">
+            <Image
+              src="/images/mahal-welfare-logo.png"
+              alt="Mahal Welfare Society Logo"
+              fill
+              className="object-cover"
+              priority
+            />
+          </div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-orange-50 text-brand-orange border border-orange-200">
+            <Shield className="w-3.5 h-3.5" />
+            <span>Mahal Welfare Society • Nangal (2011) &amp; Canada (2021)</span>
+          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-charcoal">
-            Super Admin Control Center
+            Mission-3F Admin Control Center
           </h1>
-          <p className="text-xs text-brand-gray">
-            Administrative access for slot orchestration, school management, question bank, and export pipeline.
+          <p className="text-xs text-brand-gray max-w-sm mx-auto">
+            Full &bull; Face &bull; Facts Road Safety Drive &bull; Assessment slots (9th, 18th, 27th), Traffic Soldiers &amp; Top 10 Helmet Dispatch.
           </p>
         </div>
 
