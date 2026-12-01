@@ -5,23 +5,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  Shield,
   Menu,
   X,
-  ArrowRight,
-  UserCheck,
-  KeyRound,
   GraduationCap,
-  Sparkles,
   HeartHandshake,
   Globe2,
+  Clock,
 } from "lucide-react";
 
 export default function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const [tokenInput, setTokenInput] = useState("");
-  const [showTokenPrompt, setShowTokenPrompt] = useState(false);
 
   const navLinks = [
     { label: "Home", href: "/" },
@@ -31,13 +25,6 @@ export default function Navbar() {
     { label: "Events", href: "/events" },
     { label: "Contact us", href: "/contact" },
   ];
-
-  const handlePortalAccess = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (tokenInput.trim()) {
-      window.location.href = `/portal/${tokenInput.trim()}`;
-    }
-  };
 
   return (
     <>
@@ -51,31 +38,15 @@ export default function Navbar() {
             </span>
             <span className="text-slate-500">&bull;</span>
             <span className="text-brand-orange font-semibold">
-              Mission-3F: Grassroots Service &bull; Global Reach &bull; Safer Roads
+              Mission-3F: Full &bull; Face &bull; Facts
             </span>
           </div>
 
-          <div className="flex items-center gap-5 text-xs">
-            <Link
-              href="/coordinator/login"
-              className="hover:text-white transition-colors flex items-center gap-1 text-slate-300"
-            >
-              <UserCheck className="w-3.5 h-3.5 text-brand-orange" />
-              <span>School Coordinator</span>
-            </Link>
-            <Link
-              href="/admin/login"
-              className="hover:text-white transition-colors flex items-center gap-1 text-slate-300"
-            >
-              <KeyRound className="w-3.5 h-3.5 text-slate-400" />
-              <span>Admin Login</span>
-            </Link>
-            <button
-              onClick={() => setShowTokenPrompt(!showTokenPrompt)}
-              className="text-amber-400 hover:text-amber-300 font-semibold underline decoration-dotted"
-            >
-              Resume with Token
-            </button>
+          <div className="flex items-center gap-2 text-xs text-slate-200">
+            <Clock className="w-3.5 h-3.5 text-brand-orange" />
+            <span>
+              Monthly Exams: <strong>9th, 18th &amp; 27th &bull; 5:00 PM IST</strong>
+            </span>
           </div>
         </div>
       </div>
@@ -155,36 +126,6 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Resume Session Token Drawer */}
-        {showTokenPrompt && (
-          <div className="bg-brand-cream border-t border-brand-orange/30 px-4 py-3">
-            <div className="container mx-auto max-w-xl">
-              <form onSubmit={handlePortalAccess} className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Paste your candidate session token..."
-                  value={tokenInput}
-                  onChange={(e) => setTokenInput(e.target.value)}
-                  className="flex-1 px-4 py-2 text-xs rounded-xl border border-brand-orange/40 focus:outline-none focus:ring-2 focus:ring-brand-orange bg-white text-brand-charcoal"
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-brand-orange text-white text-xs font-semibold rounded-xl hover:bg-brand-orange-hover transition-colors whitespace-nowrap"
-                >
-                  Resume Exam
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowTokenPrompt(false)}
-                  className="px-3 py-2 bg-slate-200 text-slate-700 text-xs rounded-xl hover:bg-slate-300"
-                >
-                  Close
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
-
         {/* Mobile Navigation Drawer */}
         {isOpen && (
           <div className="lg:hidden border-t border-brand-border bg-white px-4 py-6 shadow-xl animate-in slide-in-from-top-4 duration-200">
@@ -223,15 +164,6 @@ export default function Navbar() {
                 >
                   Become a Traffic Soldier &bull; Volunteer
                 </Link>
-
-                <div className="flex items-center justify-between pt-2 px-2 text-xs text-slate-500">
-                  <Link href="/coordinator/login" onClick={() => setIsOpen(false)}>
-                    Coordinator Portal
-                  </Link>
-                  <Link href="/admin/login" onClick={() => setIsOpen(false)}>
-                    Admin Login
-                  </Link>
-                </div>
               </div>
             </nav>
           </div>

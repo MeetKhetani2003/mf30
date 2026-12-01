@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
 
     // 3. Generate session token & registration code
     const sessionToken = crypto.randomUUID();
-    const candidateCode = `M3F-${school.schoolCode.split("-")[0] || "CAN"}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const candidateCode = `M3F-${Math.floor(100000 + Math.random() * 900000)}`;
 
     // 4. Create Student
     const student = await prisma.student.create({
@@ -91,33 +91,36 @@ export async function POST(req: NextRequest) {
         name: name.trim(),
         phone: phone.trim(),
         address: address.trim(),
-        email: email ? email.trim() : null,
+        email: email ? email.trim().toLowerCase() : null,
         standard: standard.trim(),
         section: (section || "").trim(),
         ridingExperience: (ridingExperience || "Learner").trim(),
+        candidateCode,
         schoolId: school.id,
         slotId: targetSlot?.id || null,
         sessionToken,
       },
     });
 
-    // 5. Send confirmation email with invitation link & registration code
-    const recipientEmail = email ? email.trim() : null;
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    // 5. Send confirmation email with personal exam link, batch name & 5:00 PM IST schedule
+    const recipientEmail = email ? email.trim().toLowerCase() : null;
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://mission3f.org").replace(/\/$/, "");
     const portalUrl = `${appUrl}/portal/${sessionToken}`;
 
+    const batchName = targetSlot?.batchName || targetSlot?.slotName || "Monthly 5:00 PM Batch";
     const slotDateStr = targetSlot
       ? new Date(targetSlot.examStartTime).toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata",
           dateStyle: "medium",
           timeStyle: "short",
-        })
-      : "9th / 18th / 27th at 7:00 PM IST";
+        }) + " IST"
+      : "9th / 18th / 27th at 5:00 PM IST";
 
     if (recipientEmail) {
       await sendEmail({
         to: recipientEmail,
-        subject: `Your Mission 3F Examination Session Link — ${name} (${candidateCode})`,
-        text: `Hello ${name},\n\nYour registration for the Mission 3F Road Safety Digital Certification is confirmed!\n\nScheduled Exam Slot: ${slotDateStr}\nYour Candidate Code: ${candidateCode}\nPersonalized Exam Portal Link: ${portalUrl}\n\nTop 10 candidates in each batch win a certified Mission 3F ISI Safety Helmet delivered to your home address!\n\nMahal Welfare Society — Nangal (2011) & Canada (2021)`,
+        subject: `Exam Link Confirmed: ${batchName} — Mission 3F (${candidateCode})`,
+        text: `Hello ${name},\n\nYour registration for the Mission 3F Road Safety Digital Examination is confirmed!\n\nSelected Batch: ${batchName}\nScheduled Date & Time: ${slotDateStr}\nYour Candidate Code: ${candidateCode}\nYour Personal Exam Link: ${portalUrl}\n\nIMPORTANT: This exam link remains securely locked and automatically opens at 5:00 PM IST on your selected batch date.\n\nTop 10 winners in your batch will receive an official Mission 3F ISI Safety Helmet delivered to:\n${address}\n\nMahal Welfare Society — Nangal (Est. 2011) & Canada (Est. 2021)`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #fed7aa; border-radius: 16px; background-color: #fffaf5;">
             <div style="text-align: center; margin-bottom: 24px;">
@@ -128,13 +131,14 @@ export async function POST(req: NextRequest) {
             <div style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #f1f5f9; margin-bottom: 20px;">
               <p style="font-size: 15px; color: #1e293b; margin: 0 0 12px;">Dear <strong>${name}</strong>,</p>
               <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0 0 16px;">
-                Your registration for the Mission 3F Digital Road Safety Examination has been successfully recorded. Please save this email and your personal exam access link.
+                Your registration for the <strong>${batchName}</strong> has been confirmed! Please save this email and use the button below to enter your exam room at your scheduled slot time.
               </p>
 
               <div style="background-color: #f8fafc; border-left: 4px solid #ff6a00; padding: 12px 16px; margin-bottom: 16px;">
-                <p style="margin: 0 0 4px; font-size: 13px; color: #64748b;">Scheduled Examination Slot:</p>
-                <p style="margin: 0; font-size: 16px; font-weight: bold; color: #1e293b;">${slotDateStr}</p>
-                <p style="margin: 6px 0 0; font-size: 12px; color: #94a3b8;">(Exam is locked until 7:00 PM on your scheduled exam day)</p>
+                <p style="margin: 0 0 4px; font-size: 12px; color: #64748b; text-transform: uppercase;">Selected Examination Batch:</p>
+                <p style="margin: 0; font-size: 16px; font-weight: bold; color: #1e293b;">${batchName}</p>
+                <p style="margin: 4px 0 0; font-size: 14px; font-weight: 600; color: #ff6a00;">${slotDateStr}</p>
+                <p style="margin: 6px 0 0; font-size: 12px; color: #64748b;">(Exam link opens strictly at <strong>5:00 PM IST</strong> on your scheduled exam day)</p>
               </div>
 
               <div style="background-color: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 12px; text-align: center; margin-bottom: 20px;">
@@ -144,8 +148,9 @@ export async function POST(req: NextRequest) {
 
               <div style="text-align: center; margin: 24px 0;">
                 <a href="${portalUrl}" style="background-color: #ff6a00; color: white; padding: 14px 28px; text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 15px; display: inline-block;">
-                  Open My Examination Portal →
+                  Open My Examination Link →
                 </a>
+                <p style="margin: 10px 0 0; font-size: 11px; color: #64748b; word-break: break-all;">Direct Link: ${portalUrl}</p>
               </div>
 
               <div style="background: #fff4e8; border-radius: 8px; padding: 14px; border: 1px solid #fed7aa; margin-top: 16px;">
@@ -153,7 +158,7 @@ export async function POST(req: NextRequest) {
                   🏆 Prize Announcement: Top 10 Scorers Win ISI Helmets!
                 </p>
                 <p style="margin: 4px 0 0; font-size: 12px; color: #c2410c;">
-                  The top 10 scoring students in each monthly batch will have an official Mission 3F ISI Safety Helmet dispatched directly to their registered address: <strong>${address}</strong>.
+                  The top 10 scoring candidates in <strong>${batchName}</strong> will receive an official Mission 3F ISI Safety Helmet dispatched to: <strong>${address}</strong>.
                 </p>
               </div>
             </div>
@@ -175,6 +180,7 @@ export async function POST(req: NextRequest) {
       studentName: student.name,
       schoolName: school.schoolName,
       slotId: targetSlot?.id || null,
+      batchName,
       slotDateStr,
       portalUrl,
       deliveryAddress: student.address,

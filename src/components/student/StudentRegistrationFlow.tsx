@@ -37,15 +37,9 @@ interface SlotOption {
   timeLabel: string;
   durationMin: number;
   slotName: string;
+  batchName?: string;
   studentCount: number;
   isLocked: boolean;
-}
-
-interface SchoolItem {
-  id: string;
-  schoolName: string;
-  schoolCode: string;
-  teacherName: string;
 }
 
 interface Props {
@@ -84,6 +78,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
     candidateCode: string;
     studentName: string;
     schoolName: string;
+    batchName?: string;
     slotDateStr: string;
     portalUrl: string;
     deliveryAddress: string;
@@ -116,7 +111,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
     loadConfig();
   }, []);
 
-  // Simulate video playback progress timer
+  // Track mandatory orientation viewing progress (15s minimum orientation gate)
   useEffect(() => {
     if (phase !== "video" || videoWatched) return;
 
@@ -128,7 +123,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
           setShowVideoModal(true);
           return 100;
         }
-        return prev + 1.5; // ~65 seconds for full bar, or user can click simulate
+        return prev + 7;
       });
     }, 1000);
 
@@ -138,8 +133,13 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
   // Handler: Step 1 Form Complete -> Proceed to Step 2 Video
   const handleFormNext = (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanPhone = phone.replace(/\D/g, "");
     if (!fullName.trim() || !phone.trim() || !email.trim() || !address.trim()) {
       setErrorMessage("Please fill all required fields (Full Name, Mobile Number, Email, Delivery Address).");
+      return;
+    }
+    if (cleanPhone.length < 10) {
+      setErrorMessage("Please enter a valid 10-digit mobile / WhatsApp number.");
       return;
     }
     if (!consentConfirmed) {
@@ -243,7 +243,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
               </h1>
 
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Fill in your student registration profile, complete the road safety training video, and select your monthly examination slot (9th, 18th &amp; 27th at 7:00 PM IST).
+                Fill in your registration profile, complete the road safety training video, and select your monthly examination slot (<strong>9th, 18th &amp; 27th at 5:00 PM IST</strong>).
               </p>
 
               {/* Prize Highlight Box */}
@@ -256,7 +256,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
                     🏆 Top 10 Scorers Win an Official Mission 3F ISI Safety Helmet!
                   </h4>
                   <p className="text-xs text-amber-800 mt-1 leading-normal">
-                    In every monthly batch (9th, 18th &amp; 27th at 7:00 PM IST), the top 10 scoring students receive a certified ISI helmet dispatched directly to their registered home delivery address.
+                    In every monthly batch (9th, 18th &amp; 27th at 5:00 PM IST), the top 10 scoring candidates receive a certified ISI helmet dispatched directly to their registered home delivery address.
                   </p>
                 </div>
               </div>
@@ -513,16 +513,6 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Form</span>
                 </button>
-
-                {/* Evaluator Quick Skip Button */}
-                <button
-                  type="button"
-                  onClick={handleQuickPreviewVideo}
-                  className="text-xs font-medium text-slate-500 hover:text-brand-orange bg-slate-50 hover:bg-orange-50 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5"
-                >
-                  <Sparkles className="w-3 h-3 text-brand-orange" />
-                  <span>Simulate Finish (Tester)</span>
-                </button>
               </div>
             </div>
 
@@ -648,7 +638,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
         )}
 
         {/* ========================================================= */}
-        {/* PHASE 3: FIXED EXAM SLOT PICKER (9th, 18th, 27th @ 7 PM) */}
+        {/* PHASE 3: FIXED EXAM SLOT PICKER (9th, 18th, 27th @ 5 PM) */}
         {/* ========================================================= */}
         {phase === "slot" && (
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
@@ -659,7 +649,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
                   Fixed Date &amp; Time Selection
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                  Examinations are conducted exclusively on the <strong>9th</strong>, <strong>18th</strong>, and <strong>27th</strong> of every month at <strong>7:00 PM IST</strong> (Duration: 20 Minutes • 30 MCQs).
+                  Examinations are conducted exclusively on the <strong>9th</strong>, <strong>18th</strong>, and <strong>27th</strong> of every month at <strong>5:00 PM IST</strong> (Duration: 20 Minutes • 30 MCQs).
                 </p>
               </div>
 
@@ -699,7 +689,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
             {/* Slot Options: 9th, 18th, 27th */}
             <div className="space-y-3">
               <label className="block text-xs font-bold text-slate-700">
-                Select Your Preferred Exam Date (7:00 PM IST):
+                Select Your Preferred Exam Batch (5:00 PM IST):
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -724,10 +714,10 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
                         </span>
                       </div>
 
-                      <h4 className="font-bold text-slate-900 text-base">{s.dateLabel}</h4>
+                      <h4 className="font-bold text-slate-900 text-base">{s.batchName || s.dateLabel}</h4>
                       <p className="text-xs font-semibold text-brand-orange mt-0.5 flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" />
-                        <span>{s.timeLabel}</span>
+                        <span>{s.dateLabel} &bull; {s.timeLabel}</span>
                       </p>
 
                       <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
@@ -750,7 +740,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
             <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 flex items-start gap-2.5">
               <Lock className="w-4 h-4 text-slate-500 mt-0.5 flex-shrink-0" />
               <div>
-                <strong className="text-slate-800">Exam Room Lock Rule:</strong> Your examination link will be sent to your email immediately upon confirmation. The exam portal remains securely locked until <strong>7:00 PM IST</strong> on your chosen exam day. Once 7:00 PM arrives, you can verify your details and begin the 30-MCQ test.
+                <strong className="text-slate-800">Exam Room Lock Rule:</strong> Your personal examination link will be emailed to you immediately upon confirmation. The exam portal remains securely locked until <strong>5:00 PM IST</strong> on your chosen exam day. Once 5:00 PM arrives, you can verify your details and begin the 30-MCQ test.
               </div>
             </div>
 
@@ -819,7 +809,12 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
               </div>
 
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500">Scheduled Exam Date:</span>
+                <span className="text-slate-500">Selected Batch:</span>
+                <span className="font-bold text-brand-orange">{confirmedData.batchName || confirmedData.slotDateStr}</span>
+              </div>
+
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-500">Scheduled Exam Date &amp; Time:</span>
                 <span className="font-bold text-slate-900">{confirmedData.slotDateStr}</span>
               </div>
 
@@ -852,10 +847,10 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
               </div>
 
               <Link
-                href={confirmedData.portalUrl}
+                href={`/portal/${confirmedData.sessionToken}`}
                 className="w-full py-4 px-8 rounded-xl bg-gradient-to-r from-[#FF8A00] to-[#FF6A00] hover:from-[#FF6A00] hover:to-[#E65F00] text-white font-bold text-base shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.01]"
               >
-                <span>Open Candidate Examination Portal Now</span>
+                <span>Open Candidate Examination Portal</span>
                 <ArrowRight className="w-5 h-5" />
               </Link>
             </div>
@@ -880,7 +875,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
                       </span>
                     </div>
                     <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                      Join our official student group for exam countdown alerts, 6:45 PM room unlock reminders on the 9th, 18th &amp; 27th, and Top 10 ISI Helmet winner announcements.
+                      Join our official student group for exam countdown alerts, 4:45 PM room unlock reminders on the 9th, 18th &amp; 27th, and Top 10 ISI Helmet winner announcements.
                     </p>
                   </div>
                 </div>

@@ -32,9 +32,29 @@ export async function GET(
       );
     }
 
+    // Secure Video Token Generation (Raw URL is never sent to student browser)
+    const activeSlot = student.slot || {
+      id: "default-slot",
+      slotName: "3F Standard Safety Slot",
+      batchName: "Monthly 5:00 PM Batch",
+      youtubeUrl: "https://www.youtube.com/embed/Z0o2Bw8U_50",
+      videoStartTime: new Date(Date.now() - 15 * 60 * 1000),
+      videoEndTime: new Date(),
+      examStartTime: new Date(),
+      examEndTime: new Date(Date.now() + 60 * 60 * 1000),
+      examDurationMin: 20,
+    };
+
+    const nowMs = Date.now();
+    const startMs = new Date(activeSlot.examStartTime).getTime();
+    const endMs = new Date(activeSlot.examEndTime).getTime();
+    const isSlotLocked = nowMs < startMs;
+    const isSlotClosed = nowMs > endMs;
+    const isExamOpen = !isSlotLocked && !isSlotClosed;
+
     let questions: any[] = [];
-    if (withQuestions) {
-      // Fetch 30 questions
+    if (withQuestions && isExamOpen && student.attempts.length === 0) {
+      // Fetch 30 questions only when the batch slot is open
       const rawQuestions = await prisma.question.findMany({
         take: 30,
       });
@@ -51,18 +71,6 @@ export async function GET(
       }));
     }
 
-    // Secure Video Token Generation (Raw URL is never sent to student browser)
-    const activeSlot = student.slot || {
-      id: "default-slot",
-      slotName: "3F Standard Safety Slot",
-      youtubeUrl: "https://www.youtube.com/embed/Z0o2Bw8U_50",
-      videoStartTime: new Date(Date.now() - 15 * 60 * 1000),
-      videoEndTime: new Date(),
-      examStartTime: new Date(),
-      examEndTime: new Date(Date.now() + 60 * 60 * 1000),
-      examDurationMin: 20,
-    };
-
     const rawDecryptedUrl = decryptVideoUrl(activeSlot.youtubeUrl) || "https://www.youtube.com/embed/Z0o2Bw8U_50";
     const shaFingerprint = computeSha256(rawDecryptedUrl).substring(0, 16);
     const videoPlaybackToken = generateSignedPlaybackToken(student.sessionToken, activeSlot.id, student.name);
@@ -76,6 +84,7 @@ export async function GET(
       standard: student.standard,
       section: student.section,
       ridingExperience: student.ridingExperience,
+      candidateCode: student.candidateCode || `M3F-${student.sessionToken.slice(0, 6).toUpperCase()}`,
       sessionToken: student.sessionToken,
       school: {
         id: student.school.id,
@@ -86,6 +95,7 @@ export async function GET(
       slot: {
         id: activeSlot.id,
         slotName: activeSlot.slotName,
+        batchName: (activeSlot as any).batchName || activeSlot.slotName,
         // Shielded: raw URL is omitted from client JSON response
         videoStartTime: activeSlot.videoStartTime instanceof Date ? activeSlot.videoStartTime.toISOString() : activeSlot.videoStartTime,
         videoEndTime: activeSlot.videoEndTime instanceof Date ? activeSlot.videoEndTime.toISOString() : activeSlot.videoEndTime,
@@ -95,6 +105,10 @@ export async function GET(
         isDrmProtected: true,
         sha256Fingerprint: shaFingerprint,
       },
+      slotLocked: isSlotLocked,
+      slotClosed: isSlotClosed,
+      isExamOpen,
+      serverTime: new Date().toISOString(),
       videoPlaybackToken,
       attempt: student.attempts.length > 0 ? student.attempts[0] : null,
       questions: withQuestions ? questions : undefined,

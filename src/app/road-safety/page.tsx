@@ -15,9 +15,10 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Road Safety Awareness | 6 Core Pillars | Mission 3F",
+  title: "Road Safety Curriculum — 6 Core Pillars",
   description:
-    "Comprehensive road safety curriculum: helmet compliance, seatbelt discipline, speed control, pedestrian yielding, anti-distracted driving, and sober driving.",
+    "Comprehensive road safety curriculum: helmet compliance (IS 4151), seatbelt & airbag discipline, speed physics, pedestrian yielding, anti-distracted driving, and sober driving.",
+  alternates: { canonical: "/road-safety" },
 };
 
 const MODULES = [

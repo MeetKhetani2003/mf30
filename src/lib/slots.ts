@@ -2,58 +2,63 @@ import prisma from "@/lib/prisma";
 
 export interface MonthlySlotConfig {
   day: number; // 9, 18, or 27
+  year: number;
+  month: number; // 0-indexed
   label: string;
+  batchName: string;
   targetDate: Date;
+  examEndDate: Date;
   slotName: string;
   youtubeUrl: string;
   examDurationMin: number;
 }
 
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
 /**
- * Calculates the next upcoming 9th, 18th, and 27th dates at 7:00 PM (19:00 IST).
+ * Calculates the next upcoming 9th, 18th, and 27th dates at 5:00 PM IST (17:00 IST / 11:30 UTC).
  */
 export function getUpcomingFixedSlotDates(baseDate = new Date()): MonthlySlotConfig[] {
   const candidateDays = [9, 18, 27];
+  const nowIst = new Date(baseDate.getTime() + IST_OFFSET_MS);
 
-  let currentYear = baseDate.getFullYear();
-  let currentMonth = baseDate.getMonth(); // 0-indexed
+  const currentYear = nowIst.getUTCFullYear();
+  const currentMonth = nowIst.getUTCMonth(); // 0-indexed in IST
 
-  const foundDates: { day: number; date: Date }[] = [];
+  const foundDates: { day: number; year: number; month: number; date: Date; examEndDate: Date }[] = [];
 
   for (let m = 0; m <= 2 && foundDates.length < 3; m++) {
     const targetMonth = (currentMonth + m) % 12;
     const targetYear = currentYear + Math.floor((currentMonth + m) / 12);
 
     for (const day of candidateDays) {
-      // 19:00 IST = 7:00 PM. Construct in local time:
-      const slotDate = new Date(targetYear, targetMonth, day, 19, 0, 0, 0);
+      // 5:00 PM IST = 11:30 UTC
+      const slotDate = new Date(Date.UTC(targetYear, targetMonth, day, 11, 30, 0, 0));
+      // 1-hour exam entry window (5:00 PM - 6:00 PM IST)
+      const examEndDate = new Date(slotDate.getTime() + 60 * 60 * 1000);
 
-      // Only include if it is in the future or within current 20-min window
-      const twentyMinsAfter = new Date(slotDate.getTime() + 20 * 60 * 1000);
-      if (twentyMinsAfter.getTime() >= baseDate.getTime()) {
-        foundDates.push({ day, date: slotDate });
+      if (examEndDate.getTime() >= baseDate.getTime()) {
+        foundDates.push({ day, year: targetYear, month: targetMonth, date: slotDate, examEndDate });
         if (foundDates.length >= 3) break;
       }
     }
   }
 
-  // Fallback if needed
-  if (foundDates.length === 0) {
-    foundDates.push(
-      { day: 9, date: new Date(currentYear, currentMonth + 1, 9, 19, 0, 0) },
-      { day: 18, date: new Date(currentYear, currentMonth + 1, 18, 19, 0, 0) },
-      { day: 27, date: new Date(currentYear, currentMonth + 1, 27, 19, 0, 0) }
-    );
-  }
-
-  return foundDates.map(({ day, date }) => {
-    const monthName = date.toLocaleString("en-US", { month: "short" });
-    const fullDateStr = `${day}th ${monthName} ${date.getFullYear()}`;
+  return foundDates.map(({ day, year, month, date, examEndDate }) => {
+    const refDate = new Date(Date.UTC(year, month, day));
+    const monthShort = refDate.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+    const monthLong = refDate.toLocaleString("en-US", { month: "long", timeZone: "UTC" });
+    const fullDateStr = `${day}th ${monthShort} ${year}`;
+    const batchName = `${monthLong} ${day}, ${year} Batch`;
     return {
       day,
-      label: `${fullDateStr} • 7:00 PM IST`,
+      year,
+      month,
+      label: `${fullDateStr} • 5:00 PM IST`,
+      batchName,
       targetDate: date,
-      slotName: `Mission 3F Road Safety Exam — ${fullDateStr} (7:00 PM Batch)`,
+      examEndDate,
+      slotName: `Mission 3F Road Safety Exam — ${fullDateStr} (5:00 PM Batch)`,
       youtubeUrl: "https://www.youtube.com/embed/Z0o2Bw8U_50",
       examDurationMin: 20,
     };
@@ -61,18 +66,18 @@ export function getUpcomingFixedSlotDates(baseDate = new Date()): MonthlySlotCon
 }
 
 /**
- * Ensures the upcoming 9th, 18th, and 27th exam slots exist in the database.
+ * Ensures the upcoming 9th, 18th, and 27th exam slots at 5:00 PM IST exist in the database.
  */
 export async function ensureFixedMonthlySlotsExist() {
   const upcomingConfigs = getUpcomingFixedSlotDates();
   const dbSlots = [];
 
   for (const config of upcomingConfigs) {
-    const slotId = `slot-batch-${config.targetDate.getFullYear()}-${String(config.targetDate.getMonth() + 1).padStart(2, "0")}-${String(config.day).padStart(2, "0")}`;
+    const slotId = `slot-batch-${config.year}-${String(config.month + 1).padStart(2, "0")}-${String(config.day).padStart(2, "0")}`;
 
-    // Exam runs 7:00 PM - 7:20 PM
+    // Exam opens at 5:00 PM IST; window stays active until 6:00 PM IST (20-min test timer once entered)
     const examStart = config.targetDate;
-    const examEnd = new Date(examStart.getTime() + config.examDurationMin * 60 * 1000);
+    const examEnd = config.examEndDate;
     const videoStart = new Date(examStart.getTime() - 15 * 60 * 1000);
     const videoEnd = examStart;
 
@@ -80,6 +85,7 @@ export async function ensureFixedMonthlySlotsExist() {
       where: { id: slotId },
       update: {
         slotName: config.slotName,
+        batchName: config.batchName,
         examStartTime: examStart,
         examEndTime: examEnd,
         videoStartTime: videoStart,
@@ -90,6 +96,7 @@ export async function ensureFixedMonthlySlotsExist() {
       create: {
         id: slotId,
         slotName: config.slotName,
+        batchName: config.batchName,
         youtubeUrl: config.youtubeUrl,
         videoStartTime: videoStart,
         videoEndTime: videoEnd,

@@ -14,16 +14,17 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Upcoming & Ongoing Events | Mahal Welfare Society • Mission-3F",
+  title: "Events & Monthly Road Safety Exams (9th, 18th, 27th @ 5:00 PM IST)",
   description:
-    "Join our regular Road Safety Assessments on the 9th, 18th, and 27th of every month at 7:00 PM, tree plantation drives, and elder care meetups.",
+    "Join our regular Road Safety Assessments on the 9th, 18th, and 27th of every month at 5:00 PM IST, tree plantation drives, and elder care meetups.",
+  alternates: { canonical: "/events" },
 };
 
 const UPCOMING_EVENTS = [
   {
     title: "Mission-3F Monthly Road Safety Online Assessment",
     date: "9th, 18th & 27th of Every Month",
-    time: "7:00 PM IST (20 Mins • 30 MCQs)",
+    time: "5:00 PM IST (20 Mins • 30 MCQs)",
     location: "Online Digital Examination Hall",
     category: "Road Safety",
     description:
@@ -106,7 +107,7 @@ export default function EventsPage() {
               </h2>
             </div>
             <div className="text-xs bg-white text-brand-orange font-bold px-3 py-1.5 rounded-xl shadow-xs">
-              9th &bull; 18th &bull; 27th &bull; 7:00 PM IST
+              9th &bull; 18th &bull; 27th &bull; 5:00 PM IST
             </div>
           </div>
 
@@ -114,7 +115,7 @@ export default function EventsPage() {
             <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 space-y-1">
               <span className="text-amber-200 font-bold block uppercase tracking-wider text-[11px]">Assessment Schedule</span>
               <p className="text-white text-sm font-bold">9th, 18th &amp; 27th of Every Month</p>
-              <p className="text-white/80 text-[11px]">Exam starts sharply at 7:00 PM IST (20 Mins)</p>
+              <p className="text-white/80 text-[11px]">Exam opens sharply at 5:00 PM IST (20 Mins)</p>
             </div>
 
             <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 space-y-1">

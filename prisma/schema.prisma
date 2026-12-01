@@ -3,12 +3,12 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
 model Admin {
-  id           String   @id @default(uuid())
+  id           String   @id @default(uuid()) @map("_id")
   name         String
   email        String   @unique
   passwordHash String
@@ -16,7 +16,7 @@ model Admin {
 }
 
 model SchoolCoordinator {
-  id          String    @id @default(uuid())
+  id          String    @id @default(uuid()) @map("_id")
   schoolName  String
   schoolCode  String    @unique
   teacherName String
@@ -27,29 +27,33 @@ model SchoolCoordinator {
 }
 
 model ExamSlot {
-  id              String        @id @default(uuid())
-  slotName        String
-  youtubeUrl      String
-  videoStartTime  DateTime
-  videoEndTime    DateTime
-  examStartTime   DateTime
-  examEndTime     DateTime
-  examDurationMin Int           @default(20)
-  isActive        Boolean       @default(true)
-  createdAt       DateTime      @default(now())
-  attempts        ExamAttempt[]
-  students        Student[]
+  id                 String        @id @default(uuid()) @map("_id")
+  slotName           String
+  batchName          String?
+  youtubeUrl         String
+  videoStartTime     DateTime
+  videoEndTime       DateTime
+  examStartTime      DateTime
+  examEndTime        DateTime
+  examDurationMin    Int           @default(20)
+  isActive           Boolean       @default(true)
+  winnersNotifiedAt  DateTime?
+  adminSummarySentAt DateTime?
+  createdAt          DateTime      @default(now())
+  attempts           ExamAttempt[]
+  students           Student[]
 }
 
 model Student {
-  id               String            @id @default(uuid())
+  id               String            @id @default(uuid()) @map("_id")
   name             String
   phone            String
   address          String
   email            String?
   standard         String
-  section          String
+  section          String            @default("")
   ridingExperience String
+  candidateCode    String?
   schoolId         String
   slotId           String?
   sessionToken     String            @unique @default(uuid())
@@ -61,7 +65,7 @@ model Student {
 }
 
 model Question {
-  id            String          @id @default(uuid())
+  id            String          @id @default(uuid()) @map("_id")
   questionText  String
   optionA       String
   optionB       String
@@ -74,20 +78,28 @@ model Question {
 }
 
 model ExamAttempt {
-  id             String    @id @default(uuid())
-  studentId      String
-  slotId         String
-  score          Int
-  totalQuestions Int       @default(30)
-  timeTakenSec   Int
-  submittedAt    DateTime  @default(now())
-  isExported     Boolean   @default(false)
-  student        Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  slot           ExamSlot  @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  id                 String    @id @default(uuid()) @map("_id")
+  studentId          String
+  slotId             String
+  score              Int
+  totalQuestions     Int       @default(30)
+  timeTakenSec       Int
+  submittedAt        DateTime  @default(now())
+  isExported         Boolean   @default(false)
+  isWinner           Boolean   @default(false)
+  winnerRank         Int?
+  winnerNotifiedAt   DateTime?
+  prizeStatus        String    @default("PENDING") // "PENDING" | "SHIPPED"
+  courierName        String?
+  trackingNumber     String?
+  shippedAt          DateTime?
+  dispatchNotifiedAt DateTime?
+  student            Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  slot               ExamSlot  @relation(fields: [slotId], references: [id], onDelete: Cascade)
 }
 
 model StudentAnswer {
-  id             String   @id @default(uuid())
+  id             String   @id @default(uuid()) @map("_id")
   studentId      String
   questionId     String
   selectedOption String
@@ -98,7 +110,7 @@ model StudentAnswer {
 }
 
 model Volunteer {
-  id             String   @id @default(uuid())
+  id             String   @id @default(uuid()) @map("_id")
   fullName       String
   email          String
   phone          String

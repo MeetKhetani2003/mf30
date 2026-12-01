@@ -14,9 +14,10 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Community Gallery | Mahal Welfare Society • Mission-3F",
+  title: "Community Gallery — Mahal Welfare Society",
   description:
     "Explore the visual journey of Mahal Welfare Society (Nangal 2011 & Canada 2021) across Environment, Youth, Senior Citizens, Women Empowerment, and Road Safety.",
+  alternates: { canonical: "/gallery" },
 };
 
 const GALLERY_ITEMS = [

@@ -17,9 +17,16 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "About Us – Mission-3F | Mahal Welfare Society (Nangal 2011 & Canada 2021)",
+  title: "About Us – Mission-3F | Nangal (2011) & Canada (2021)",
   description:
     "Mission-3F unites Mahal Welfare Services, Nangal (est. 2011) and Mahal Welfare Society, Canada (est. 2021) to build a safer, greener, and self-reliant society across Environment, Youth, Senior Citizens, Women Empowerment, and Road Safety.",
+  alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About Us – Mission-3F | Mahal Welfare Society",
+    description:
+      "Grassroots service in Nangal (2011) and global diaspora reach in Canada (2021): Environment, Youth, Senior Care, Women Empowerment & Road Safety.",
+    url: "/about",
+  },
 };
 
 export default function AboutPage() {
@@ -172,7 +179,7 @@ export default function AboutPage() {
             <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20 space-y-2">
               <h4 className="text-base font-bold text-white">Monthly Tests</h4>
               <p className="text-xs text-amber-100">
-                Held on the <strong>9th, 18th, and 27th of every month at 7:00 PM IST</strong> (20-minute digital 30-MCQ assessment).
+                Held on the <strong>9th, 18th, and 27th of every month at 5:00 PM IST</strong> (20-minute digital 30-MCQ assessment).
               </p>
             </div>
 

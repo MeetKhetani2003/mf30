@@ -1,13 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { KeyRound, Shield, ArrowRight, AlertCircle, Lock } from "lucide-react";
+import { Shield, ArrowRight, AlertCircle } from "lucide-react";
 
-export default function AdminLoginPage() {
+function AdminLoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTarget = searchParams.get("redirect") || "/admin";
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -28,7 +31,7 @@ export default function AdminLoginPage() {
       const data = await res.json();
       if (res.ok) {
         localStorage.setItem("mws_admin_logged", "true");
-        router.push("/admin");
+        router.push(redirectTarget.startsWith("/admin") ? redirectTarget : "/admin");
       } else {
         setError(data.error || "Invalid super admin credentials.");
       }
@@ -60,7 +63,7 @@ export default function AdminLoginPage() {
             Mission-3F Admin Control Center
           </h1>
           <p className="text-xs text-brand-gray max-w-sm mx-auto">
-            Full &bull; Face &bull; Facts Road Safety Drive &bull; Assessment slots (9th, 18th, 27th), Traffic Soldiers &amp; Top 10 Helmet Dispatch.
+            Full &bull; Face &bull; Facts Road Safety Drive &bull; Monthly batches (9th, 18th, 27th @ 5:00 PM IST), Top 10 Winners &amp; Prize Shipping.
           </p>
         </div>
 
@@ -79,9 +82,10 @@ export default function AdminLoginPage() {
             <input
               type="email"
               required
+              placeholder="admin@mahalwelfare.org"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-brand-border text-brand-charcoal text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-brand-orange"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-brand-border text-brand-charcoal text-sm focus:bg-white focus:outline-none focus:border-brand-orange"
             />
           </div>
 
@@ -92,9 +96,10 @@ export default function AdminLoginPage() {
             <input
               type="password"
               required
+              placeholder="Enter admin password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-brand-border text-brand-charcoal text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-brand-orange"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-brand-border text-brand-charcoal text-sm focus:bg-white focus:outline-none focus:border-brand-orange"
             />
           </div>
 
@@ -115,5 +120,19 @@ export default function AdminLoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-brand-soft-white">
+          <div className="w-8 h-8 border-4 border-brand-orange border-t-transparent rounded-full animate-spin" />
+        </div>
+      }
+    >
+      <AdminLoginForm />
+    </Suspense>
   );
 }

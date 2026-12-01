@@ -20,9 +20,16 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Mission-3F — Full | Face | Facts | Mahal Welfare Society",
+  title: "Mission-3F — Full • Face • Facts Road Safety Movement",
   description:
-    "Discover Mission-3F by Mahal Welfare Society: Full, Face, and Facts road safety education, monthly online assessments (9th, 18th, 27th), and our Traffic Soldier movement.",
+    "Discover Mission-3F by Mahal Welfare Society: Full, Face, and Facts road safety education, monthly online assessments (9th, 18th, 27th at 5:00 PM IST), and our Traffic Soldier movement.",
+  alternates: { canonical: "/mission-3f" },
+  openGraph: {
+    title: "Mission-3F — Full • Face • Facts",
+    description:
+      "Full ISI helmet protection, Face & chin safety, and Evidence-based road safety facts. Monthly exams on 9th, 18th, 27th at 5:00 PM IST.",
+    url: "/mission-3f",
+  },
 };
 
 export default function Mission3FPage() {
@@ -177,19 +184,19 @@ export default function Mission3FPage() {
               </h3>
             </div>
             <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-white text-brand-orange">
-              9th &bull; 18th &bull; 27th at 7:00 PM
+              9th &bull; 18th &bull; 27th at 5:00 PM IST
             </span>
           </div>
 
           <p className="text-sm sm:text-base text-amber-100 leading-relaxed max-w-2xl">
-            Led jointly by our Nangal and Canada teams, our Road Safety Drive runs regular assessments on the 9th, 18th, and 27th of every month at 7:00 PM. Each batch&apos;s top 10 candidates receive a free ISI-certified helmet, and selected Traffic Soldiers receive a free cap, T-shirt, tracksuit, shoes, and jacket to help promote safer roads.
+            Led jointly by our Nangal and Canada teams, our Road Safety Drive runs regular assessments on the 9th, 18th, and 27th of every month at 5:00 PM IST. Each batch&apos;s top 10 candidates receive a free ISI-certified helmet, and selected Traffic Soldiers receive a free cap, T-shirt, tracksuit, shoes, and jacket to help promote safer roads.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20 space-y-1">
               <span className="text-xs font-bold text-amber-200 block uppercase">For Students</span>
               <h4 className="text-lg font-bold text-white">Free ISI Helmet to Top 10</h4>
-              <p className="text-xs text-white/80">Take the 20-minute 30-MCQ test on the 9th, 18th, or 27th at 7:00 PM.</p>
+              <p className="text-xs text-white/80">Take the 20-minute 30-MCQ test on the 9th, 18th, or 27th at 5:00 PM IST.</p>
             </div>
 
             <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20 space-y-1">

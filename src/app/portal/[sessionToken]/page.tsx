@@ -31,6 +31,7 @@ import {
 interface SlotData {
   id: string;
   slotName: string;
+  batchName?: string;
   youtubeUrl: string;
   videoStartTime: string;
   videoEndTime: string;
@@ -48,7 +49,10 @@ interface StudentData {
   standard: string;
   section: string;
   ridingExperience: string;
+  candidateCode?: string;
   sessionToken: string;
+  slotLocked?: boolean;
+  slotClosed?: boolean;
   school: {
     schoolName: string;
     schoolCode: string;
@@ -74,13 +78,13 @@ export default function StudentPortalHub() {
   const [copied, setCopied] = useState(false);
 
   // Lock & Verification State
-  const [testBypassLock, setTestBypassLock] = useState(false);
   const [showVerifyModal, setShowVerifyModal] = useState(false);
   const [detailsConfirmed, setDetailsConfirmed] = useState(false);
 
   // Time Countdown
   const [timeLeftStr, setTimeLeftStr] = useState<string>("");
   const [isSlotLocked, setIsSlotLocked] = useState<boolean>(true);
+  const [isSlotClosed, setIsSlotClosed] = useState<boolean>(false);
 
   useEffect(() => {
     async function loadPortal() {
@@ -103,20 +107,27 @@ export default function StudentPortalHub() {
     }
   }, [sessionToken]);
 
-  // Live Slot Countdown Engine
+  // Live Slot Countdown Engine (Fixed 5:00 PM IST Window)
   useEffect(() => {
     if (!student?.slot?.examStartTime) return;
 
-    const timer = setInterval(() => {
-      const now = new Date().getTime();
+    const updateTimer = () => {
+      const now = Date.now();
       const examStart = new Date(student.slot.examStartTime).getTime();
+      const examEnd = new Date(student.slot.examEndTime).getTime();
       const diff = examStart - now;
 
-      if (diff <= 0 || testBypassLock) {
+      if (now > examEnd) {
         setIsSlotLocked(false);
+        setIsSlotClosed(true);
+        setTimeLeftStr("Batch Closed");
+      } else if (diff <= 0) {
+        setIsSlotLocked(false);
+        setIsSlotClosed(false);
         setTimeLeftStr("00:00:00 (Unlocked)");
       } else {
         setIsSlotLocked(true);
+        setIsSlotClosed(false);
         const days = Math.floor(diff / (1000 * 60 * 60 * 24));
         const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
         const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
@@ -130,10 +141,13 @@ export default function StudentPortalHub() {
           );
         }
       }
-    }, 1000);
+    };
+
+    updateTimer();
+    const timer = setInterval(updateTimer, 1000);
 
     return () => clearInterval(timer);
-  }, [student, testBypassLock]);
+  }, [student]);
 
   const copyMagicLink = () => {
     if (typeof window !== "undefined") {
@@ -181,9 +195,10 @@ export default function StudentPortalHub() {
   const isExamAttempted = !!student.attempt;
   const examStartTimeObj = new Date(student.slot.examStartTime);
   const examDateFormatted = examStartTimeObj.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
     dateStyle: "full",
     timeStyle: "short",
-  });
+  }) + " IST";
 
   return (
     <div className="min-h-screen py-8 px-4 sm:px-6 bg-brand-soft-white">
@@ -207,7 +222,7 @@ export default function StudentPortalHub() {
                 Welcome, {student.name}
               </h1>
               <p className="text-xs text-brand-gray">
-                {student.standard} &bull; Candidate Code: <span className="font-mono text-brand-orange font-bold">M3F-{student.sessionToken.slice(0, 6).toUpperCase()}</span>
+                {student.standard} &bull; Candidate Code: <span className="font-mono text-brand-orange font-bold">{student.candidateCode || `M3F-${student.sessionToken.slice(0, 6).toUpperCase()}`}</span>
               </p>
             </div>
           </div>
@@ -265,7 +280,7 @@ export default function StudentPortalHub() {
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                  Join our official WhatsApp group for exam reminders, 6:45 PM room unlock alerts on the 9th, 18th &amp; 27th, and Top 10 ISI Helmet winner announcements.
+                  Join our official WhatsApp group for exam reminders, 4:45 PM room unlock alerts on the 9th, 18th &amp; 27th, and Top 10 ISI Helmet winner announcements.
                 </p>
               </div>
             </div>
@@ -319,24 +334,33 @@ export default function StudentPortalHub() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-brand-orange">
-                Scheduled Examination
+                Scheduled Examination Batch
               </span>
               <h2 className="text-xl font-bold text-brand-charcoal mt-0.5">
-                {student.slot.slotName}
+                {student.slot.batchName || student.slot.slotName}
               </h2>
               <p className="text-xs text-brand-gray mt-0.5">
-                Official Date &amp; Time: <strong className="text-brand-charcoal">{examDateFormatted}</strong>
+                Opens Sharply At: <strong className="text-brand-charcoal">{examDateFormatted}</strong>
               </p>
             </div>
 
-            {/* Test Simulation Toggle */}
-            <button
-              onClick={() => setTestBypassLock(!testBypassLock)}
-              className="text-xs font-medium text-slate-500 hover:text-brand-orange bg-slate-50 hover:bg-orange-50 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 self-end sm:self-center"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-brand-orange" />
-              <span>{testBypassLock ? "Re-lock (Testing Mode Active)" : "Simulate 7:00 PM Unlock (Tester)"}</span>
-            </button>
+            <span className={`px-3 py-1.5 rounded-full text-xs font-bold border self-start sm:self-center ${
+              isExamAttempted
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : isSlotClosed
+                ? "bg-red-50 text-red-700 border-red-200"
+                : isSlotLocked
+                ? "bg-slate-100 text-slate-700 border-slate-300"
+                : "bg-emerald-50 text-emerald-700 border-emerald-300"
+            }`}>
+              {isExamAttempted
+                ? "Completed"
+                : isSlotClosed
+                ? "Slot Window Ended"
+                : isSlotLocked
+                ? "Locked Until 5:00 PM IST"
+                : "Exam Room Open Now"}
+            </span>
           </div>
 
           {/* If Exam has already been submitted */}
@@ -364,8 +388,36 @@ export default function StudentPortalHub() {
                 </Link>
               </div>
             </div>
+          ) : isSlotClosed ? (
+            <div className="bg-red-50/60 border-2 border-red-200 rounded-2xl p-6 sm:p-8 text-center space-y-4">
+              <div className="w-16 h-16 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+                <Clock className="w-8 h-8" />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-xl font-bold text-slate-900">
+                  This Examination Slot Has Concluded
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+                  The scheduled window for <strong>{student.slot.batchName || student.slot.slotName}</strong> has ended. You can view the batch leaderboard or register for the next upcoming 9th, 18th, or 27th slot.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <Link
+                  href={`/portal/${sessionToken}/leaderboard`}
+                  className="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-bold hover:bg-slate-50"
+                >
+                  View Batch Winners
+                </Link>
+                <Link
+                  href="/students"
+                  className="px-5 py-2.5 rounded-xl bg-brand-orange text-white text-xs font-bold hover:bg-orange-700"
+                >
+                  Register for Next Slot →
+                </Link>
+              </div>
+            </div>
           ) : isSlotLocked ? (
-            /* LOCKED UNTIL 7:00 PM */
+            /* LOCKED UNTIL 5:00 PM IST */
             <div className="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 sm:p-8 text-center space-y-4">
               <div className="w-16 h-16 rounded-2xl bg-slate-200 text-slate-600 flex items-center justify-center mx-auto shadow-inner">
                 <Lock className="w-8 h-8" />
@@ -379,7 +431,7 @@ export default function StudentPortalHub() {
                   {timeLeftStr || "Calculating..."}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-                  The examination room unlocks automatically at <strong>7:00 PM IST</strong> on your scheduled exam day ({examDateFormatted}).
+                  The examination room unlocks automatically at <strong>5:00 PM IST</strong> on your scheduled exam day ({examDateFormatted}).
                 </p>
               </div>
 

@@ -229,7 +229,7 @@ export default function HomePage() {
                     Students Exam
                   </h3>
                   <p className="text-xs text-slate-500 leading-relaxed">
-                    Watch training video, enroll &amp; take monthly online test (9th, 18th, 27th @ 7 PM).
+                    Watch training video, enroll &amp; take monthly online test (9th, 18th, 27th @ 5 PM IST).
                   </p>
                 </div>
               </div>
@@ -304,7 +304,7 @@ export default function HomePage() {
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-purple-700 uppercase tracking-wider">
-                    9th &bull; 18th &bull; 27th @ 7 PM
+                    9th &bull; 18th &bull; 27th @ 5 PM IST
                   </span>
                   <h3 className="text-lg font-bold text-slate-900 group-hover:text-purple-600 transition-colors">
                     Events
@@ -346,6 +346,103 @@ export default function HomePage() {
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================= */}
+      {/* 3. FREQUENTLY ASKED QUESTIONS (AEO & GEO CLARITY)         */}
+      {/* ========================================================= */}
+      <section className="py-14 sm:py-16 bg-[#FFFDF9]" aria-labelledby="faq-heading">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: [
+                {
+                  "@type": "Question",
+                  name: "What does Mission-3F stand for?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Mission-3F stands for Full, Face, and Facts — promoting ISI-certified full-face helmets, facial and chin-bar protection, and evidence-based road safety discipline led by Mahal Welfare Society (Nangal Est. 2011 & Canada Est. 2021).",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "When does the Mission-3F Monthly Road Safety Exam take place?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "The Mission-3F Digital Road Safety Examination is conducted on the 9th, 18th, and 27th of every month at 5:00 PM IST. The 30-MCQ online test lasts 20 minutes, and registered candidates receive a personal exam link by email that opens at 5:00 PM IST on their chosen batch date.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "Who can register for the Mission-3F Student Examination?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Anyone from Class 6th to Class 12th, College/Undergraduate, Graduate, Post-Graduate & Above, or Non-Graduate learners can register directly without needing a school partnership.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "What prize do Top 10 winners receive in each batch?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "The Top 10 highest-scoring candidates in every 9th, 18th, and 27th batch win an official Mission-3F ISI Certified Road Safety Helmet shipped free to their registered delivery address.",
+                  },
+                },
+              ],
+            }),
+          }}
+        />
+        <div className="container mx-auto px-4 sm:px-6 max-w-5xl space-y-8">
+          <div className="text-center space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-orange">
+              Quick Answers
+            </span>
+            <h2 id="faq-heading" className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              Frequently Asked Questions about Mission-3F
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-left">
+            <article className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2 shadow-xs">
+              <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                What does Mission-3F (Full &bull; Face &bull; Facts) mean?
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <strong>Full</strong> promotes full-head ISI-certified (IS 4151) helmets; <strong>Face</strong> highlights chin and facial protection against over 34% of impact forces; <strong>Facts</strong> replaces road myths with scientific traffic safety rules.
+              </p>
+            </article>
+
+            <article className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2 shadow-xs">
+              <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                When does the monthly exam link open?
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Examinations run strictly on the <strong>9th, 18th, and 27th of every month at 5:00 PM IST</strong>. After registration and watching the orientation video, your personal exam link unlocks automatically at 5:00 PM IST on your chosen date.
+              </p>
+            </article>
+
+            <article className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2 shadow-xs">
+              <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                Who is eligible and what do Top 10 winners get?
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Learners from <strong>Class 6th to College, Graduates, and Non-Graduates</strong> are welcome. Each batch&apos;s Top 10 scorers win a free certified <strong>Mission-3F ISI Safety Helmet</strong> shipped to their home address.
+              </p>
+            </article>
+
+            <article className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2 shadow-xs">
+              <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                How do Traffic Soldier volunteers participate?
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <strong>Students, Working Professionals, and Citizens</strong> can join our volunteer force. Selected Traffic Soldiers receive a safety gear kit (Cap, T-shirt, Tracksuit, Shoes, and Jacket) and official certification.
+              </p>
+            </article>
           </div>
         </div>
       </section>

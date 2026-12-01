@@ -100,6 +100,10 @@ export default function ExamEnginePage() {
             router.push(`/portal/${sessionToken}/leaderboard`);
             return;
           }
+          if (data.slotLocked || data.slotClosed || !data.questions || data.questions.length === 0) {
+            router.push(`/portal/${sessionToken}`);
+            return;
+          }
           setStudent(data);
           setQuestions(data.questions || []);
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { finalizeAllDueClosedBatches } from "@/lib/batch-winners";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,9 @@ export async function GET(
   { params }: { params: { sessionToken: string } }
 ) {
   try {
+    // Check if any concluded batches need Top 10 winner & admin self-mail finalization
+    finalizeAllDueClosedBatches().catch((e) => console.error("Auto-finalize error:", e));
+
     const { sessionToken } = params;
 
     const student = await prisma.student.findUnique({
@@ -77,7 +81,7 @@ export async function GET(
     return NextResponse.json({
       slot: {
         id: student.slot?.id || "slot-default",
-        slotName: student.slot?.slotName || "3F Road Safety Certification Slot",
+        slotName: student.slot?.batchName || student.slot?.slotName || "3F Road Safety Certification Slot",
         totalAttempts: attempts.length,
       },
       currentUser: currentAttempt

@@ -6,21 +6,10 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    // 1. Ensure the fixed 10th, 20th, 30th slots exist in DB
+    // 1. Ensure the fixed 9th, 18th, 27th slots at 5:00 PM IST exist in DB
     const slots = await ensureFixedMonthlySlotsExist();
 
-    // 2. Fetch schools for selection dropdown
-    const schools = await prisma.schoolCoordinator.findMany({
-      select: {
-        id: true,
-        schoolName: true,
-        schoolCode: true,
-        teacherName: true,
-      },
-      orderBy: { schoolName: "asc" },
-    });
-
-    // 3. Format slot details with participant counts
+    // 2. Format slot details with participant counts
     const formattedSlots = await Promise.all(
       slots.map(async (slot) => {
         const studentCount = await prisma.student.count({
@@ -28,20 +17,25 @@ export async function GET() {
         });
 
         const examDate = new Date(slot.examStartTime);
-        const day = examDate.getDate();
-        const month = examDate.toLocaleString("en-US", { month: "short" });
-        const year = examDate.getFullYear();
+        const istDate = new Date(examDate.getTime() + 5.5 * 60 * 60 * 1000);
+        const day = istDate.getUTCDate();
+        const month = istDate.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+        const year = istDate.getUTCFullYear();
 
+        const now = new Date();
         return {
           id: slot.id,
           day,
           dateLabel: `${day}th ${month} ${year}`,
-          timeLabel: "7:00 PM IST",
+          timeLabel: "5:00 PM IST",
           durationMin: slot.examDurationMin,
           slotName: slot.slotName,
+          batchName: slot.batchName || slot.slotName,
           studentCount,
           examStartTime: slot.examStartTime,
-          isLocked: new Date() < new Date(slot.examStartTime),
+          examEndTime: slot.examEndTime,
+          isLocked: now < new Date(slot.examStartTime),
+          isClosed: now > new Date(slot.examEndTime),
         };
       })
     );
@@ -49,7 +43,6 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       slots: formattedSlots,
-      schools,
     });
   } catch (err: any) {
     console.error("Fetch available slots error:", err);

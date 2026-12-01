@@ -41,6 +41,7 @@ export async function POST(req: NextRequest) {
     const {
       id,
       slotName,
+      batchName,
       youtubeUrl,
       videoStartTime,
       videoEndTime,
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
 
     if (!slotName || !youtubeUrl) {
       return NextResponse.json(
-        { error: "Slot Name and YouTube URL are required." },
+        { error: "Batch / Slot Name and YouTube URL are required." },
         { status: 400 }
       );
     }
@@ -62,6 +63,7 @@ export async function POST(req: NextRequest) {
 
     const payload = {
       slotName,
+      batchName: (batchName || slotName).trim(),
       youtubeUrl: encryptedToken,
       videoStartTime: videoStartTime ? new Date(videoStartTime) : new Date(),
       videoEndTime: videoEndTime ? new Date(videoEndTime) : new Date(Date.now() + 10 * 60 * 1000),

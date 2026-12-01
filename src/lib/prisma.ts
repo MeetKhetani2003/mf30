@@ -1,5 +1,4 @@
 import { PrismaClient } from "@prisma/client";
-import path from "path";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -7,9 +6,20 @@ declare global {
 }
 
 function getDatabaseUrl(): string {
-  // Resolve absolute path to prisma/dev.db to avoid SQLite Error code 14 across Next.js worker threads on Windows
-  const dbPath = path.resolve(process.cwd(), "prisma", "dev.db").replace(/\\/g, "/");
-  return `file:${dbPath}`;
+  const raw = process.env.DATABASE_URL || "";
+  if (!raw) return raw;
+  // Ensure MongoDB connection URI specifies a database name for Prisma
+  if (raw.startsWith("mongodb")) {
+    const [base, query] = raw.split("?");
+    if (base.endsWith("/")) {
+      return `${base}mission3f${query ? `?${query}` : "?retryWrites=true&w=majority"}`;
+    }
+    const parts = base.replace(/^mongodb(\+srv)?:\/\//, "").split("/");
+    if (parts.length < 2 || !parts[1]) {
+      return `${base.replace(/\/$/, "")}/mission3f${query ? `?${query}` : "?retryWrites=true&w=majority"}`;
+    }
+  }
+  return raw;
 }
 
 export const prisma =

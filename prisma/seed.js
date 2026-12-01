@@ -323,87 +323,83 @@ async function main() {
   });
   console.log(`✅ Super Admin created: ${admin.email}`);
 
-  // 2. Seed Schools
-  const schoolsData = [
-    {
-      schoolName: "St. Xavier's Senior Secondary School",
-      schoolCode: "XAV-DEL-101",
-      teacherName: "Prof. Rajesh Sharma",
-      phone: "+91 98765 43210",
-      email: "rajesh.sharma@stxaviers.edu.in",
+  // 2. Seed Default Community Entry (used for open registration without school requirement)
+  const defaultCommunity = await prisma.schoolCoordinator.upsert({
+    where: { schoolCode: "M3F-OPEN-01" },
+    update: {
+      schoolName: "Mission 3F Open Community",
+      teacherName: "Mahal Welfare Coordinator",
+      phone: "9876543210",
+      email: "contact@mahalwelfare.org",
     },
-    {
-      schoolName: "Delhi Public Global Academy",
-      schoolCode: "DPG-MUM-204",
-      teacherName: "Mrs. Sunita Deshmukh",
-      phone: "+91 98123 45678",
-      email: "sunita.d@dpglobal.ac.in",
+    create: {
+      schoolName: "Mission 3F Open Community",
+      schoolCode: "M3F-OPEN-01",
+      teacherName: "Mahal Welfare Coordinator",
+      phone: "9876543210",
+      email: "contact@mahalwelfare.org",
     },
-    {
-      schoolName: "Kendriya Vidyalaya Command Sector",
-      schoolCode: "KVC-BLR-305",
-      teacherName: "Col. (Retd) Arvind Nair",
-      phone: "+91 97456 78901",
-      email: "arvind.nair@kvcommand.edu.in",
-    },
-  ];
+  });
+  console.log(`✅ Default community record ready: ${defaultCommunity.schoolCode}`);
 
-  const schools = [];
-  for (const s of schoolsData) {
-    const school = await prisma.schoolCoordinator.upsert({
-      where: { schoolCode: s.schoolCode },
-      update: s,
-      create: s,
-    });
-    schools.push(school);
+  // 3. Seed Upcoming Fixed Monthly Exam Batches (9th, 18th, 27th at 5:00 PM IST)
+  const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+  const nowUtc = new Date();
+  const nowIst = new Date(nowUtc.getTime() + IST_OFFSET_MS);
+  const currentYear = nowIst.getUTCFullYear();
+  const currentMonth = nowIst.getUTCMonth();
+  const candidateDays = [9, 18, 27];
+  const foundDates = [];
+
+  for (let m = 0; m <= 2 && foundDates.length < 3; m++) {
+    const targetMonth = (currentMonth + m) % 12;
+    const targetYear = currentYear + Math.floor((currentMonth + m) / 12);
+    for (const day of candidateDays) {
+      // 5:00 PM IST = 11:30 UTC
+      const examStartUtc = new Date(Date.UTC(targetYear, targetMonth, day, 11, 30, 0, 0));
+      const examWindowEndUtc = new Date(examStartUtc.getTime() + 60 * 60 * 1000); // 1-hour entry window (5:00 PM - 6:00 PM IST)
+      if (examWindowEndUtc.getTime() >= nowUtc.getTime()) {
+        foundDates.push({ day, targetYear, targetMonth, examStartUtc, examWindowEndUtc });
+        if (foundDates.length >= 3) break;
+      }
+    }
   }
-  console.log(`✅ Seeded ${schools.length} School Coordinators`);
 
-  // 3. Seed Exam Slots
-  const now = new Date();
-  const videoEnd = new Date(now.getTime() + 10 * 60 * 1000); // 10 mins from now
-  const examEnd = new Date(now.getTime() + 90 * 60 * 1000); // 90 mins from now
+  for (const item of foundDates) {
+    const { day, targetYear, targetMonth, examStartUtc, examWindowEndUtc } = item;
+    const monthLong = new Date(Date.UTC(targetYear, targetMonth, day)).toLocaleString("en-US", { month: "long", timeZone: "UTC" });
+    const monthShort = new Date(Date.UTC(targetYear, targetMonth, day)).toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+    const batchName = `${monthLong} ${day}, ${targetYear} Batch`;
+    const slotName = `Mission 3F Road Safety Exam — ${day}th ${monthShort} ${targetYear} (5:00 PM Batch)`;
+    const slotId = `slot-batch-${targetYear}-${String(targetMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
-  const slotA = await prisma.examSlot.upsert({
-    where: { id: "slot-morning-3f-batch-01" },
-    update: {
-      isActive: true,
-      videoEndTime: videoEnd,
-      examEndTime: examEnd,
-    },
-    create: {
-      id: "slot-morning-3f-batch-01",
-      slotName: "3F Youth Road Safety Certification - Primary Morning Batch",
-      youtubeUrl: "https://www.youtube.com/embed/Z0o2Bw8U_50", // Road safety helmet & speed awareness video
-      videoStartTime: new Date(now.getTime() - 20 * 60 * 1000),
-      videoEndTime: videoEnd,
-      examStartTime: videoEnd,
-      examEndTime: examEnd,
-      examDurationMin: 20,
-      isActive: true,
-    },
-  });
-
-  const slotB = await prisma.examSlot.upsert({
-    where: { id: "slot-express-instant-exam" },
-    update: {
-      isActive: true,
-      videoEndTime: new Date(now.getTime() - 1000), // Already ended so user can immediately take the exam
-    },
-    create: {
-      id: "slot-express-instant-exam",
-      slotName: "3F Fast-Track Digital Examination (Immediate Exam Access)",
-      youtubeUrl: "https://www.youtube.com/embed/Z0o2Bw8U_50",
-      videoStartTime: new Date(now.getTime() - 30 * 60 * 1000),
-      videoEndTime: new Date(now.getTime() - 1000), // Finished
-      examStartTime: new Date(now.getTime() - 500),
-      examEndTime: new Date(now.getTime() + 120 * 60 * 1000),
-      examDurationMin: 20,
-      isActive: true,
-    },
-  });
-
-  console.log(`✅ Seeded 2 Exam Slots (${slotA.slotName}, ${slotB.slotName})`);
+    const slot = await prisma.examSlot.upsert({
+      where: { id: slotId },
+      update: {
+        slotName,
+        batchName,
+        videoStartTime: new Date(examStartUtc.getTime() - 15 * 60 * 1000),
+        videoEndTime: examStartUtc,
+        examStartTime: examStartUtc,
+        examEndTime: examWindowEndUtc,
+        examDurationMin: 20,
+        isActive: true,
+      },
+      create: {
+        id: slotId,
+        slotName,
+        batchName,
+        youtubeUrl: "https://www.youtube.com/embed/Z0o2Bw8U_50",
+        videoStartTime: new Date(examStartUtc.getTime() - 15 * 60 * 1000),
+        videoEndTime: examStartUtc,
+        examStartTime: examStartUtc,
+        examEndTime: examWindowEndUtc,
+        examDurationMin: 20,
+        isActive: true,
+      },
+    });
+    console.log(`✅ Upserted batch: ${slot.batchName} (${slot.id})`);
+  }
 
   // 4. Seed 30 Questions
   let questionsCount = 0;
@@ -416,119 +412,8 @@ async function main() {
       questionsCount++;
     }
   }
-  console.log(`✅ Seeded ${questionsCount} 3F Road Safety MCQs (Total available: 30)`);
-
-  // 5. Seed sample demo students & top leaderboard scores so initial experience is rich
-  const sampleStudents = [
-    {
-      name: "Aarav Mehra",
-      phone: "+91 98200 11223",
-      address: "B-42 Civil Lines, North Delhi",
-      email: "aarav.m@gmail.com",
-      standard: "Class 11",
-      section: "A",
-      ridingExperience: "Regular Rider (Geared 150cc Motorcycle, 2 years, commutes to tuition daily)",
-      schoolId: schools[0].id,
-      slotId: slotA.id,
-      sessionToken: "demo-aarav-mehra-token-001",
-      score: 29,
-      timeTakenSec: 480, // 8 mins
-    },
-    {
-      name: "Pooja Subramanian",
-      phone: "+91 97100 22334",
-      address: "Flat 1204, Orchid Heights, Powai, Mumbai",
-      email: "pooja.subra@yahoo.com",
-      standard: "Class 12",
-      section: "B",
-      ridingExperience: "Learner (Scooterist / Activa 6G, holds learner permit, practicing defensive braking)",
-      schoolId: schools[1].id,
-      slotId: slotA.id,
-      sessionToken: "demo-pooja-subra-token-002",
-      score: 30,
-      timeTakenSec: 512, // 8m 32s
-    },
-    {
-      name: "Karanjit Singh",
-      phone: "+91 99300 33445",
-      address: "House 18, Defense Colony, Bangalore",
-      email: "karan.singh@outlook.com",
-      standard: "Class 11",
-      section: "C",
-      ridingExperience: "Regular Rider (Sports Bike, high awareness of ABS & certified riding gear)",
-      schoolId: schools[2].id,
-      slotId: slotA.id,
-      sessionToken: "demo-karan-singh-token-003",
-      score: 28,
-      timeTakenSec: 420,
-    },
-    {
-      name: "Ananya Deshpande",
-      phone: "+91 98400 44556",
-      address: "7th Cross, Malleshwaram, Bangalore",
-      email: "ananya.d@gmail.com",
-      standard: "Class 10",
-      section: "A",
-      ridingExperience: "None (Bicycle commuter, aspiring two-wheeler rider)",
-      schoolId: schools[2].id,
-      slotId: slotA.id,
-      sessionToken: "demo-ananya-d-token-004",
-      score: 27,
-      timeTakenSec: 610,
-    },
-    {
-      name: "Rohan Varma",
-      phone: "+91 98111 55667",
-      address: "D-9 Rohini Sector 14, Delhi",
-      email: "rohan.varma@gmail.com",
-      standard: "Class 12",
-      section: "Science A",
-      ridingExperience: "Regular Rider (Electric Scooter Ather 450X, 1.5 years)",
-      schoolId: schools[0].id,
-      slotId: slotA.id,
-      sessionToken: "demo-rohan-varma-token-005",
-      score: 30,
-      timeTakenSec: 450, // Tie-break winner! 7m 30s
-    },
-  ];
-
-  for (const s of sampleStudents) {
-    const student = await prisma.student.upsert({
-      where: { sessionToken: s.sessionToken },
-      update: {},
-      create: {
-        name: s.name,
-        phone: s.phone,
-        address: s.address,
-        email: s.email,
-        standard: s.standard,
-        section: s.section,
-        ridingExperience: s.ridingExperience,
-        schoolId: s.schoolId,
-        slotId: s.slotId,
-        sessionToken: s.sessionToken,
-      },
-    });
-
-    const existingAttempt = await prisma.examAttempt.findFirst({
-      where: { studentId: student.id, slotId: slotA.id },
-    });
-
-    if (!existingAttempt) {
-      await prisma.examAttempt.create({
-        data: {
-          studentId: student.id,
-          slotId: slotA.id,
-          score: s.score,
-          totalQuestions: 30,
-          timeTakenSec: s.timeTakenSec,
-        },
-      });
-    }
-  }
-
-  console.log(`✅ Seeded ${sampleStudents.length} demo students with Leaderboard attempts.`);
-  console.log("🏁 Database seed completed successfully!");
+  console.log(`✅ Seeded ${questionsCount} new 3F Road Safety MCQs (30 total pool)`);
+  console.log("🏁 MongoDB database seed completed successfully!");
 }
 
 main()
