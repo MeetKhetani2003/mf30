@@ -59,7 +59,7 @@ export function getUpcomingFixedSlotDates(baseDate = new Date()): MonthlySlotCon
       targetDate: date,
       examEndDate,
       slotName: `Mission 3F Road Safety Exam — ${fullDateStr} (5:00 PM Batch)`,
-      youtubeUrl: "https://www.youtube.com/embed/Z0o2Bw8U_50",
+      youtubeUrl: "https://www.youtube.com/embed/-OU_22VLVrU",
       examDurationMin: 20,
     };
   });
@@ -86,6 +86,7 @@ export async function ensureFixedMonthlySlotsExist() {
       update: {
         slotName: config.slotName,
         batchName: config.batchName,
+        youtubeUrl: config.youtubeUrl,
         examStartTime: examStart,
         examEndTime: examEnd,
         videoStartTime: videoStart,

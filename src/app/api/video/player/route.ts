@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const videoId = extractYouTubeVideoId(rawUrl) || "Z0o2Bw8U_50";
+    const videoId = extractYouTubeVideoId(rawUrl) || "-OU_22VLVrU";
     const shaFingerprint = computeSha256(rawUrl).substring(0, 16);
 
     const html = `<!DOCTYPE html>

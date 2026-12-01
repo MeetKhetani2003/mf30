@@ -40,6 +40,7 @@ async function main() {
       update: {
         slotName: `Mission 3F Road Safety Exam — ${fullDateStr} (5:00 PM Batch)`,
         batchName,
+        youtubeUrl: "https://www.youtube.com/embed/-OU_22VLVrU",
         examStartTime: examStartUtc,
         examEndTime: windowEndUtc,
         videoStartTime: videoStart,
@@ -51,7 +52,7 @@ async function main() {
         id: slotId,
         slotName: `Mission 3F Road Safety Exam — ${fullDateStr} (5:00 PM Batch)`,
         batchName,
-        youtubeUrl: "https://www.youtube.com/embed/Z0o2Bw8U_50",
+        youtubeUrl: "https://www.youtube.com/embed/-OU_22VLVrU",
         videoStartTime: videoStart,
         videoEndTime: videoEnd,
         examStartTime: examStartUtc,

@@ -58,9 +58,10 @@ export async function POST(req: NextRequest) {
     });
 
     if (!attempt) {
-      // Fetch all questions
+      // Fetch active exam paper questions in configured order
       const allQuestions = await prisma.question.findMany({
-        take: 30,
+        where: { isActive: true },
+        orderBy: [{ orderIndex: "asc" }, { id: "asc" }],
       });
 
       let score = 0;

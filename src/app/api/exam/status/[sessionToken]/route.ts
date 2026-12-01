@@ -37,7 +37,7 @@ export async function GET(
       id: "default-slot",
       slotName: "3F Standard Safety Slot",
       batchName: "Monthly 5:00 PM Batch",
-      youtubeUrl: "https://www.youtube.com/embed/Z0o2Bw8U_50",
+      youtubeUrl: "https://www.youtube.com/embed/-OU_22VLVrU",
       videoStartTime: new Date(Date.now() - 15 * 60 * 1000),
       videoEndTime: new Date(),
       examStartTime: new Date(),
@@ -54,9 +54,10 @@ export async function GET(
 
     let questions: any[] = [];
     if (withQuestions && isExamOpen && student.attempts.length === 0) {
-      // Fetch 30 questions only when the batch slot is open
+      // Fetch active exam paper questions in configured order
       const rawQuestions = await prisma.question.findMany({
-        take: 30,
+        where: { isActive: true },
+        orderBy: [{ orderIndex: "asc" }, { id: "asc" }],
       });
 
       // Strip correctOption for security
@@ -71,7 +72,7 @@ export async function GET(
       }));
     }
 
-    const rawDecryptedUrl = decryptVideoUrl(activeSlot.youtubeUrl) || "https://www.youtube.com/embed/Z0o2Bw8U_50";
+    const rawDecryptedUrl = decryptVideoUrl(activeSlot.youtubeUrl) || "https://www.youtube.com/embed/-OU_22VLVrU";
     const shaFingerprint = computeSha256(rawDecryptedUrl).substring(0, 16);
     const videoPlaybackToken = generateSignedPlaybackToken(student.sessionToken, activeSlot.id, student.name);
 

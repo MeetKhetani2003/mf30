@@ -72,8 +72,10 @@ model Question {
   optionC       String
   optionD       String
   correctOption String // "A", "B", "C", or "D"
-  category      String?         @default("3F Road Safety")
+  category      String?         @default("Intersection Right-of-Way")
   explanation   String?
+  orderIndex    Int             @default(0)
+  isActive      Boolean         @default(true)
   answers       StudentAnswer[]
 }
 

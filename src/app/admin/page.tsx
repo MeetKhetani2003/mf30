@@ -31,10 +31,32 @@ import {
   ChevronRight,
   X,
   Check,
+  FileQuestion,
+  Edit3,
+  Trash2,
+  ArrowUp,
+  ArrowDown,
+  Video,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { formatSecondsToMMSS } from "@/lib/utils";
 
-type AdminTab = "overview" | "winners" | "candidates" | "volunteers" | "reports";
+type AdminTab = "overview" | "winners" | "exampaper" | "candidates" | "volunteers" | "reports";
+
+interface QuestionItem {
+  id: string;
+  questionText: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctOption: "A" | "B" | "C" | "D";
+  category: string | null;
+  explanation: string | null;
+  orderIndex: number;
+  isActive: boolean;
+}
 
 interface WinnerItem {
   rank: number;
@@ -104,6 +126,7 @@ function AdminDashboardContent() {
 
   // Data States
   const [batches, setBatches] = useState<BatchItem[]>([]);
+  const [questions, setQuestions] = useState<QuestionItem[]>([]);
   const [candidates, setCandidates] = useState<any[]>([]);
   const [volunteers, setVolunteers] = useState<any[]>([]);
   const [analytics, setAnalytics] = useState<any>(null);
@@ -111,10 +134,16 @@ function AdminDashboardContent() {
 
   // Filters
   const [batchCandidateSearch, setBatchCandidateSearch] = useState("");
+  const [questionSearch, setQuestionSearch] = useState("");
+  const [questionCategoryFilter, setQuestionCategoryFilter] = useState("ALL");
   const [candidateSearch, setCandidateSearch] = useState("");
   const [candidateFilter, setCandidateFilter] = useState("ALL");
   const [volunteerSearch, setVolunteerSearch] = useState("");
   const [volunteerRoleFilter, setVolunteerRoleFilter] = useState("ALL");
+
+  // Exam Paper Editor State
+  const [editingQuestion, setEditingQuestion] = useState<Partial<QuestionItem> | null>(null);
+  const [savingQuestion, setSavingQuestion] = useState(false);
 
   // Feedback Banner
   const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -137,7 +166,7 @@ function AdminDashboardContent() {
   const [showCreateBatchModal, setShowCreateBatchModal] = useState(false);
   const [newBatch, setNewBatch] = useState({
     batchName: "",
-    youtubeUrl: "https://www.youtube.com/embed/Z0o2Bw8U_50",
+    youtubeUrl: "https://www.youtube.com/embed/-OU_22VLVrU",
     examStartTime: new Date().toISOString().slice(0, 16),
     examDurationMin: 20,
   });
@@ -157,7 +186,7 @@ function AdminDashboardContent() {
   useEffect(() => {
     const urlTab = searchParams.get("tab");
     const urlBatchId = searchParams.get("batchId");
-    if (urlTab && ["overview", "winners", "candidates", "volunteers", "reports"].includes(urlTab)) {
+    if (urlTab && ["overview", "winners", "exampaper", "candidates", "volunteers", "reports"].includes(urlTab)) {
       setActiveTab(urlTab as AdminTab);
     }
     if (urlBatchId) {
@@ -195,15 +224,20 @@ function AdminDashboardContent() {
   const loadAllData = async () => {
     setLoading(true);
     try {
-      const [analyticsRes, batchesRes, candidatesRes, volunteersRes] = await Promise.all([
+      const [analyticsRes, batchesRes, candidatesRes, volunteersRes, questionsRes] = await Promise.all([
         fetch("/api/admin/analytics"),
         fetch("/api/admin/helmets"),
         fetch("/api/admin/candidates"),
         fetch("/api/admin/volunteers"),
+        fetch("/api/admin/questions"),
       ]);
 
       if (analyticsRes.ok) {
         setAnalytics(await analyticsRes.json());
+      }
+      if (questionsRes.ok) {
+        const qData = await questionsRes.json();
+        setQuestions(qData.questions || []);
       }
       if (batchesRes.ok) {
         const bData = await batchesRes.json();
@@ -358,7 +392,7 @@ function AdminDashboardContent() {
       setShowCreateBatchModal(false);
       setNewBatch({
         batchName: "",
-        youtubeUrl: "https://www.youtube.com/embed/Z0o2Bw8U_50",
+        youtubeUrl: "https://www.youtube.com/embed/-OU_22VLVrU",
         examStartTime: new Date().toISOString().slice(0, 16),
         examDurationMin: 20,
       });
@@ -371,6 +405,72 @@ function AdminDashboardContent() {
       showToast("error", err.message || "Error creating batch.");
     } finally {
       setCreatingBatch(false);
+    }
+  };
+
+  const handleSaveQuestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingQuestion) return;
+    setSavingQuestion(true);
+    try {
+      const isEdit = Boolean(editingQuestion.id);
+      const url = isEdit ? `/api/admin/questions/${editingQuestion.id}` : "/api/admin/questions";
+      const res = await fetch(url, {
+        method: isEdit ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editingQuestion),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to save question");
+      showToast("success", isEdit ? "Exam question updated!" : "New question added to exam paper!");
+      setEditingQuestion(null);
+      await loadAllData();
+    } catch (err: any) {
+      showToast("error", err.message || "Error saving question.");
+    } finally {
+      setSavingQuestion(false);
+    }
+  };
+
+  const handleToggleQuestionActive = async (q: QuestionItem) => {
+    try {
+      const res = await fetch(`/api/admin/questions/${q.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: !q.isActive }),
+      });
+      if (!res.ok) throw new Error("Failed to toggle question status");
+      showToast("success", !q.isActive ? "Question enabled in live exam." : "Question hidden from live exam.");
+      await loadAllData();
+    } catch (err: any) {
+      showToast("error", err.message);
+    }
+  };
+
+  const handleDeleteQuestion = async (q: QuestionItem) => {
+    if (!confirm(`Delete Question "${q.questionText.slice(0, 60)}..."?`)) return;
+    try {
+      const res = await fetch(`/api/admin/questions/${q.id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to delete question");
+      showToast("success", data.deactivatedOnly ? data.message : "Question deleted from exam paper.");
+      await loadAllData();
+    } catch (err: any) {
+      showToast("error", err.message);
+    }
+  };
+
+  const handleMoveQuestion = async (id: string, direction: "up" | "down") => {
+    try {
+      const res = await fetch("/api/admin/questions/reorder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, direction }),
+      });
+      if (!res.ok) throw new Error("Failed to reorder question");
+      await loadAllData();
+    } catch (err: any) {
+      showToast("error", err.message);
     }
   };
 
@@ -472,8 +572,9 @@ function AdminDashboardContent() {
   const navItems: { id: AdminTab; label: string; shortLabel: string; icon: any }[] = [
     { id: "overview", label: "Overview", shortLabel: "Home", icon: BarChart3 },
     { id: "winners", label: "Batches & Winners", shortLabel: "Batches", icon: Award },
+    { id: "exampaper", label: "Exam Paper Design", shortLabel: "Exam", icon: FileQuestion },
     { id: "candidates", label: "All Candidates", shortLabel: "Students", icon: GraduationCap },
-    { id: "volunteers", label: "Traffic Soldiers", shortLabel: "Volunteers", icon: HeartHandshake },
+    { id: "volunteers", label: "Traffic Soldiers", shortLabel: "Team", icon: HeartHandshake },
     { id: "reports", label: "Excel & Export", shortLabel: "Reports", icon: FileSpreadsheet },
   ];
 
@@ -579,6 +680,15 @@ function AdminDashboardContent() {
                       {batches.length}
                     </span>
                   )}
+                  {item.id === "exampaper" && (
+                    <span
+                      className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                        isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
+                      }`}
+                    >
+                      {questions.filter((q) => q.isActive !== false).length}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -664,16 +774,25 @@ function AdminDashboardContent() {
                     </p>
                   </div>
 
-                  <button
-                    onClick={() => {
-                      setActiveTab("winners");
-                      setShowCreateBatchModal(true);
-                    }}
-                    className="px-3.5 py-2 rounded-xl bg-brand-orange text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-center hover:bg-orange-600"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>New Custom Batch</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                    <button
+                      onClick={() => setActiveTab("exampaper")}
+                      className="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 hover:bg-slate-800"
+                    >
+                      <FileQuestion className="w-4 h-4" />
+                      <span>Edit Exam Paper ({questions.filter((q) => q.isActive !== false).length} Qs)</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setActiveTab("winners");
+                        setShowCreateBatchModal(true);
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-brand-orange text-white text-xs font-bold flex items-center gap-1.5 hover:bg-orange-600"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>New Custom Batch</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1068,6 +1187,259 @@ function AdminDashboardContent() {
           )}
 
           {/* ========================================================= */}
+          {/* TAB 2B: EXAM PAPER DESIGN & EXISTING QUESTION EDITOR      */}
+          {/* ========================================================= */}
+          {activeTab === "exampaper" && (
+            <div className="space-y-5">
+              {/* Header & Video Reference Card */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-brand-orange">
+                      Exam Paper Designer &amp; Question Bank
+                    </span>
+                    <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+                      Active Examination Paper ({questions.filter((q) => q.isActive !== false).length} Active / {questions.length} Total)
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Edit any existing question, update correct answers, reorder questions, or add new questions for the live 9th/18th/27th exam.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditingQuestion({
+                        questionText: "",
+                        optionA: "",
+                        optionB: "",
+                        optionC: "",
+                        optionD: "",
+                        correctOption: "B",
+                        category: "Intersection Right-of-Way",
+                        explanation: "",
+                        isActive: true,
+                      })
+                    }
+                    className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FF8A00] to-[#FF6A00] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm self-start sm:self-center hover:opacity-95"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add New Question</span>
+                  </button>
+                </div>
+
+                {/* Linked Training Video Box */}
+                <div className="bg-orange-50/70 border border-orange-200 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div className="flex items-start sm:items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-brand-orange text-white flex items-center justify-center flex-shrink-0">
+                      <Video className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="font-bold text-slate-900 block">
+                        Linked Training Video: Who Goes First? 95% Get This Rule Wrong
+                      </span>
+                      <span className="text-slate-600 font-mono text-[11px] break-all">
+                        https://www.youtube.com/watch?v=-OU_22VLVrU
+                      </span>
+                    </div>
+                  </div>
+                  <a
+                    href="https://www.youtube.com/watch?v=-OU_22VLVrU"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-2 rounded-lg bg-white border border-orange-300 text-brand-orange font-bold flex items-center gap-1.5 hover:bg-orange-50 self-start sm:self-center flex-shrink-0"
+                  >
+                    <span>Watch Video</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+
+                {/* Search & Category Filter */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  <div className="sm:col-span-7 relative">
+                    <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+                    <input
+                      type="text"
+                      placeholder="Search questions or options..."
+                      value={questionSearch}
+                      onChange={(e) => setQuestionSearch(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    />
+                  </div>
+                  <div className="sm:col-span-5">
+                    <select
+                      value={questionCategoryFilter}
+                      onChange={(e) => setQuestionCategoryFilter(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    >
+                      <option value="ALL">All Categories ({questions.length})</option>
+                      {Array.from(new Set(questions.map((q) => q.category || "General"))).map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Questions List */}
+              <div className="space-y-3">
+                {questions
+                  .filter((q) => {
+                    if (
+                      questionCategoryFilter !== "ALL" &&
+                      (q.category || "General") !== questionCategoryFilter
+                    ) {
+                      return false;
+                    }
+                    if (!questionSearch) return true;
+                    const s = questionSearch.toLowerCase();
+                    return (
+                      q.questionText.toLowerCase().includes(s) ||
+                      q.optionA.toLowerCase().includes(s) ||
+                      q.optionB.toLowerCase().includes(s) ||
+                      q.optionC.toLowerCase().includes(s) ||
+                      q.optionD.toLowerCase().includes(s) ||
+                      (q.category || "").toLowerCase().includes(s)
+                    );
+                  })
+                  .map((q, idx) => (
+                    <div
+                      key={q.id}
+                      className={`rounded-2xl border p-4 sm:p-5 space-y-3 shadow-xs transition-all ${
+                        q.isActive !== false
+                          ? "bg-white border-slate-200"
+                          : "bg-slate-100/80 border-slate-300 opacity-75"
+                      }`}
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div className="space-y-1.5 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">
+                              Q{idx + 1}
+                            </span>
+                            <span className="px-2.5 py-0.5 rounded-full bg-orange-50 text-brand-orange border border-orange-200 text-[10px] font-bold">
+                              {q.category || "Intersection Right-of-Way"}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleQuestionActive(q)}
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 border ${
+                                q.isActive !== false
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : "bg-slate-200 text-slate-600 border-slate-300"
+                              }`}
+                            >
+                              {q.isActive !== false ? (
+                                <>
+                                  <Eye className="w-3 h-3" />
+                                  <span>Active in Exam</span>
+                                </>
+                              ) : (
+                                <>
+                                  <EyeOff className="w-3 h-3" />
+                                  <span>Hidden</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+
+                          <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                            {q.questionText}
+                          </h3>
+                        </div>
+
+                        {/* Reorder / Edit / Delete Controls */}
+                        <div className="flex items-center gap-1.5 self-start flex-shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleMoveQuestion(q.id, "up")}
+                            disabled={idx === 0}
+                            className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-30"
+                            title="Move Up"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMoveQuestion(q.id, "down")}
+                            disabled={idx === questions.length - 1}
+                            className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-30"
+                            title="Move Down"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingQuestion({ ...q })}
+                            className="px-3 py-2 rounded-lg bg-orange-50 hover:bg-orange-100 text-brand-orange border border-orange-200 text-xs font-bold flex items-center gap-1"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteQuestion(q)}
+                            className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200"
+                            title="Delete Question"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* 4 Options Grid */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        {(["A", "B", "C", "D"] as const).map((opt) => {
+                          const text =
+                            opt === "A"
+                              ? q.optionA
+                              : opt === "B"
+                              ? q.optionB
+                              : opt === "C"
+                              ? q.optionC
+                              : q.optionD;
+                          const isCorrect = q.correctOption === opt;
+                          return (
+                            <div
+                              key={opt}
+                              className={`p-2.5 rounded-xl border flex items-start gap-2 ${
+                                isCorrect
+                                  ? "bg-emerald-50 border-emerald-300 text-emerald-950 font-semibold"
+                                  : "bg-slate-50 border-slate-200 text-slate-700"
+                              }`}
+                            >
+                              <span
+                                className={`w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold flex-shrink-0 ${
+                                  isCorrect
+                                    ? "bg-emerald-600 text-white"
+                                    : "bg-slate-200 text-slate-700"
+                                }`}
+                              >
+                                {opt}
+                              </span>
+                              <span className="leading-snug flex-1">{text}</span>
+                              {isCorrect && (
+                                <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {q.explanation && (
+                        <p className="text-[11px] text-slate-500 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100">
+                          <strong>Explanation:</strong> {q.explanation}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================= */}
           {/* TAB 3: ALL CANDIDATES                                     */}
           {/* ========================================================= */}
           {activeTab === "candidates" && (
@@ -1338,7 +1710,7 @@ function AdminDashboardContent() {
       </div>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 grid grid-cols-5 px-1 py-1.5 shadow-lg">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 grid grid-cols-6 px-1 py-1.5 shadow-lg">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -1346,16 +1718,188 @@ function AdminDashboardContent() {
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition-colors ${
+              className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[9px] font-bold transition-colors ${
                 isActive ? "text-brand-orange bg-orange-50/70" : "text-slate-500"
               }`}
             >
-              <Icon className="w-5 h-5 mb-0.5" />
+              <Icon className="w-4 h-4 mb-0.5" />
               <span>{item.shortLabel}</span>
             </button>
           );
         })}
       </nav>
+
+      {/* ========================================================= */}
+      {/* MODAL: ADD / EDIT EXAM PAPER QUESTION                     */}
+      {/* ========================================================= */}
+      {editingQuestion && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span className="text-[11px] font-bold uppercase text-brand-orange">
+                  Exam Paper Design
+                </span>
+                <h3 className="text-lg font-extrabold text-slate-900">
+                  {editingQuestion.id ? "Edit Existing Exam Question" : "Add New Exam Question"}
+                </h3>
+              </div>
+              <button
+                onClick={() => setEditingQuestion(null)}
+                className="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:text-slate-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveQuestion} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Category *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Intersection Right-of-Way"
+                    value={editingQuestion.category || ""}
+                    onChange={(e) =>
+                      setEditingQuestion({ ...editingQuestion, category: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Correct Answer Option *</label>
+                  <select
+                    value={editingQuestion.correctOption || "B"}
+                    onChange={(e) =>
+                      setEditingQuestion({
+                        ...editingQuestion,
+                        correctOption: e.target.value as "A" | "B" | "C" | "D",
+                      })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold"
+                  >
+                    <option value="A">Option A is Correct</option>
+                    <option value="B">Option B is Correct</option>
+                    <option value="C">Option C is Correct</option>
+                    <option value="D">Option D is Correct</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Question Text *</label>
+                <textarea
+                  rows={3}
+                  required
+                  placeholder="Enter the question based on the video scenario..."
+                  value={editingQuestion.questionText || ""}
+                  onChange={(e) =>
+                    setEditingQuestion({ ...editingQuestion, questionText: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Option A *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingQuestion.optionA || ""}
+                    onChange={(e) =>
+                      setEditingQuestion({ ...editingQuestion, optionA: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Option B *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingQuestion.optionB || ""}
+                    onChange={(e) =>
+                      setEditingQuestion({ ...editingQuestion, optionB: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Option C *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingQuestion.optionC || ""}
+                    onChange={(e) =>
+                      setEditingQuestion({ ...editingQuestion, optionC: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Option D *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingQuestion.optionD || ""}
+                    onChange={(e) =>
+                      setEditingQuestion({ ...editingQuestion, optionD: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">
+                  Answer Explanation (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Why is this option correct?"
+                  value={editingQuestion.explanation || ""}
+                  onChange={(e) =>
+                    setEditingQuestion({ ...editingQuestion, explanation: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={editingQuestion.isActive !== false}
+                  onChange={(e) =>
+                    setEditingQuestion({ ...editingQuestion, isActive: e.target.checked })
+                  }
+                  className="w-4 h-4 rounded text-brand-orange"
+                />
+                <span>Active in live student exam paper</span>
+              </label>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingQuestion(null)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingQuestion}
+                  className="px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-bold flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{savingQuestion ? "Saving..." : "Save Exam Question"}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* ========================================================= */}
       {/* MODAL: PARCEL SHIPPED NOTIFICATION                        */}

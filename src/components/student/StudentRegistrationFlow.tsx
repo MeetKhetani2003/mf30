@@ -519,8 +519,8 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
             {/* Video Container with DRM & Anti-Share Overlay Protection */}
             <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-lg border border-slate-800">
               <iframe
-                src="https://www.youtube.com/embed/Z0o2Bw8U_50?enablejsapi=1&rel=0&modestbranding=1&controls=1"
-                title="Mission 3F Road Safety Video Session"
+                src="https://www.youtube.com/embed/-OU_22VLVrU?enablejsapi=1&rel=0&modestbranding=1&controls=1"
+                title="Mission 3F — Who Goes First? 95% Get This Rule Wrong"
                 className="w-full h-full border-0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
