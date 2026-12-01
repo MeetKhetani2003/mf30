@@ -46,15 +46,38 @@ interface Props {
   initialSchoolCode?: string;
 }
 
+declare global {
+  interface Window {
+    YT?: any;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+
+function formatVideoClock(totalSec: number): string {
+  const s = Math.max(0, Math.floor(totalSec));
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
 export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
   // Sequence: Phase 1: Form -> Phase 2: Video -> Modal Confirmation -> Phase 3: Slot Pick -> Phase 4: Exam Link & Updates
   const [phase, setPhase] = useState<"form" | "video" | "slot" | "success">("form");
 
-  // Video State
+  // Video State (Synced with YouTube IFrame Player API: 60% unlocks orientation, Continue Watching tracks till 100% end)
   const [videoWatched, setVideoWatched] = useState(false);
+  const [continueWatching, setContinueWatching] = useState(false);
+  const [videoFullEnded, setVideoFullEnded] = useState(false);
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [videoProgress, setVideoProgress] = useState(0);
-  const [videoPlaying, setVideoPlaying] = useState(true);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const [watchedSec, setWatchedSec] = useState(0);
+  const [videoDurationSec, setVideoDurationSec] = useState(0);
+
+  const playerRef = useRef<any>(null);
+  const continueWatchingRef = useRef(false);
+  const hasOpened60ModalRef = useRef(false);
+  const hasOpenedEndModalRef = useRef(false);
 
   // Available Slots
   const [slots, setSlots] = useState<SlotOption[]>([]);
@@ -111,24 +134,150 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
     loadConfig();
   }, []);
 
-  // Track mandatory orientation viewing progress (15s minimum orientation gate)
+  // Sync Orientation Progress directly with YouTube Player API (-OU_22VLVrU)
   useEffect(() => {
-    if (phase !== "video" || videoWatched) return;
+    continueWatchingRef.current = continueWatching;
+  }, [continueWatching]);
 
-    const interval = setInterval(() => {
-      setVideoProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setVideoWatched(true);
-          setShowVideoModal(true);
-          return 100;
+  useEffect(() => {
+    if (phase !== "video") {
+      if (playerRef.current && typeof playerRef.current.destroy === "function") {
+        try {
+          playerRef.current.destroy();
+        } catch {
+          // ignore
         }
-        return prev + 7;
-      });
-    }, 1000);
+        playerRef.current = null;
+      }
+      return;
+    }
 
-    return () => clearInterval(interval);
-  }, [phase, videoWatched]);
+    let cancelled = false;
+    let pollInterval: ReturnType<typeof setInterval> | null = null;
+
+    const initPlayer = () => {
+      if (cancelled || !window.YT?.Player) return;
+      const container = document.getElementById("m3f-yt-player");
+      if (!container) return;
+
+      if (playerRef.current && typeof playerRef.current.destroy === "function") {
+        try {
+          playerRef.current.destroy();
+        } catch {
+          // ignore
+        }
+      }
+
+      playerRef.current = new window.YT.Player("m3f-yt-player", {
+        videoId: "-OU_22VLVrU",
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          controls: 1,
+        },
+        events: {
+          onReady: (event: any) => {
+            if (cancelled) return;
+            const dur = event.target?.getDuration?.() || 0;
+            if (dur > 0) setVideoDurationSec(dur);
+          },
+          onStateChange: (event: any) => {
+            if (cancelled) return;
+            const YTState = window.YT?.PlayerState;
+            if (!YTState) return;
+
+            if (event.data === YTState.PLAYING) {
+              setVideoPlaying(true);
+              const dur = event.target?.getDuration?.() || 0;
+              if (dur > 0) setVideoDurationSec(dur);
+            } else if (event.data === YTState.PAUSED) {
+              setVideoPlaying(false);
+            } else if (event.data === YTState.ENDED) {
+              setVideoPlaying(false);
+              const dur = event.target?.getDuration?.() || 0;
+              if (dur > 0) {
+                setVideoDurationSec(dur);
+                setWatchedSec(dur);
+              }
+              setVideoProgress(100);
+              setVideoWatched(true);
+              setVideoFullEnded(true);
+              hasOpened60ModalRef.current = true;
+              hasOpenedEndModalRef.current = true;
+              setShowVideoModal(true);
+            }
+          },
+        },
+      });
+
+      pollInterval = setInterval(() => {
+        const p = playerRef.current;
+        if (!p || typeof p.getCurrentTime !== "function" || typeof p.getDuration !== "function") {
+          return;
+        }
+        const cur = Number(p.getCurrentTime()) || 0;
+        const dur = Number(p.getDuration()) || 0;
+        if (dur <= 0) return;
+
+        setVideoDurationSec(dur);
+        setWatchedSec(cur);
+
+        const target60Sec = dur * 0.6;
+
+        if (!continueWatchingRef.current) {
+          // Up to 60% of video length fulfills the Orientation Progress bar to 100%
+          const pct = Math.min(100, (cur / target60Sec) * 100);
+          setVideoProgress(pct);
+
+          if (cur >= target60Sec && !hasOpened60ModalRef.current) {
+            hasOpened60ModalRef.current = true;
+            setVideoWatched(true);
+            setVideoProgress(100);
+            try {
+              p.pauseVideo?.();
+            } catch {
+              // ignore
+            }
+            setShowVideoModal(true);
+          }
+        } else {
+          // Continue watching mode: progress tracks from 60% all the way to 100% (end of video)
+          const pct = Math.min(100, (cur / dur) * 100);
+          setVideoProgress(pct);
+
+          if (cur >= dur - 0.8 && !hasOpenedEndModalRef.current) {
+            hasOpenedEndModalRef.current = true;
+            setVideoProgress(100);
+            setVideoWatched(true);
+            setVideoFullEnded(true);
+            setShowVideoModal(true);
+          }
+        }
+      }, 500);
+    };
+
+    if (window.YT && window.YT.Player) {
+      initPlayer();
+    } else {
+      const existingScript = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+      if (!existingScript) {
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.body.appendChild(tag);
+      }
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (prevReady) prevReady();
+        initPlayer();
+      };
+    }
+
+    return () => {
+      cancelled = true;
+      if (pollInterval) clearInterval(pollInterval);
+    };
+  }, [phase]);
 
   // Handler: Step 1 Form Complete -> Proceed to Step 2 Video
   const handleFormNext = (e: React.FormEvent) => {
@@ -154,22 +303,55 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
   // Handler: Step 2 Video finished modal confirmation -> Proceed to Step 3 Slot Pick
   const handleReadyToSelectSlot = () => {
     setShowVideoModal(false);
+    try {
+      playerRef.current?.pauseVideo?.();
+    } catch {
+      // ignore
+    }
     setPhase("slot");
     window.scrollTo({ top: 300, behavior: "smooth" });
   };
 
-  const handleReplayVideo = () => {
+  const handleContinueWatchingVideo = () => {
     setShowVideoModal(false);
-    setVideoProgress(0);
-    setVideoWatched(false);
-    setVideoPlaying(true);
+    setContinueWatching(true);
+    continueWatchingRef.current = true;
+    const p = playerRef.current;
+    if (p) {
+      const cur = Number(p.getCurrentTime?.()) || 0;
+      const dur = Number(p.getDuration?.()) || 0;
+      if (dur > 0) {
+        setVideoProgress(Math.min(100, (cur / dur) * 100));
+      }
+      if (videoFullEnded) {
+        setVideoFullEnded(false);
+        hasOpenedEndModalRef.current = false;
+        p.seekTo?.(0, true);
+      }
+      try {
+        p.playVideo?.();
+      } catch {
+        // ignore
+      }
+    }
   };
 
-  // Skip video for quick review / testing evaluator
-  const handleQuickPreviewVideo = () => {
-    setVideoProgress(100);
-    setVideoWatched(true);
-    setShowVideoModal(true);
+  const handleReplayFromStart = () => {
+    setShowVideoModal(false);
+    setVideoFullEnded(false);
+    setContinueWatching(false);
+    continueWatchingRef.current = false;
+    hasOpened60ModalRef.current = false;
+    hasOpenedEndModalRef.current = false;
+    setVideoWatched(false);
+    setVideoProgress(0);
+    setWatchedSec(0);
+    try {
+      playerRef.current?.seekTo?.(0, true);
+      playerRef.current?.playVideo?.();
+    } catch {
+      // ignore
+    }
   };
 
   // Confirm Slot & Finalize Registration
@@ -516,48 +698,67 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
               </div>
             </div>
 
-            {/* Video Container with DRM & Anti-Share Overlay Protection */}
+            {/* Video Container with YouTube Player API Sync & Overlay Shield */}
             <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-lg border border-slate-800">
-              <iframe
-                src="https://www.youtube.com/embed/-OU_22VLVrU?enablejsapi=1&rel=0&modestbranding=1&controls=1"
-                title="Mission 3F — Who Goes First? 95% Get This Rule Wrong"
-                className="w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+              <div id="m3f-yt-player" className="w-full h-full" />
 
               {/* Watermark Protection Shield */}
               <div className="absolute top-4 left-4 pointer-events-none bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                <span className={`w-2 h-2 rounded-full ${videoPlaying ? "bg-emerald-400 animate-ping" : "bg-amber-400"}`} />
                 <span className="text-white text-xs font-medium tracking-wide">
-                  Mission 3F • Protected Road Safety Stream
+                  Mission 3F • {videoPlaying ? "Playing Training Stream" : "Press Play to Start Orientation"}
                 </span>
               </div>
             </div>
 
             {/* Progress Bar & Status */}
-            <div className="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <div className="flex items-center justify-between text-xs">
+            <div className="space-y-2.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-slate-700 flex items-center gap-1.5">
                   <Play className="w-3.5 h-3.5 text-brand-orange" />
-                  <span>Orientation Progress</span>
+                  <span>
+                    {continueWatching
+                      ? "Orientation Progress (Watching Till End)"
+                      : "Orientation Progress (60% of Video Unlocks Exam Date)"}
+                  </span>
                 </span>
-                <span className="font-mono text-brand-orange font-bold">
-                  {Math.min(100, Math.round(videoProgress))}%
-                </span>
+                <div className="flex items-center gap-2 font-mono">
+                  {videoDurationSec > 0 && (
+                    <span className="text-[11px] text-slate-500">
+                      {formatVideoClock(watchedSec)} /{" "}
+                      {formatVideoClock(continueWatching ? videoDurationSec : videoDurationSec * 0.6)}
+                    </span>
+                  )}
+                  <span className="text-brand-orange font-bold">
+                    {Math.min(100, Math.round(videoProgress))}%
+                  </span>
+                </div>
               </div>
 
               <div className="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
                 <div
-                  className="bg-brand-orange h-2.5 rounded-full transition-all duration-300"
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
+                    videoFullEnded || (!continueWatching && videoWatched)
+                      ? "bg-emerald-500"
+                      : "bg-brand-orange"
+                  }`}
                   style={{ width: `${Math.min(100, videoProgress)}%` }}
                 />
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-                <span>Examination date selection unlocks automatically when video ends.</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
+                <span>
+                  {videoFullEnded
+                    ? "You have completed 100% of the orientation video."
+                    : continueWatching
+                    ? "Continuing till the end of the video. You may proceed to date selection anytime."
+                    : videoWatched
+                    ? "60% orientation requirement completed! Date selection is unlocked."
+                    : "Watch 60% of the video to fulfill the orientation bar and unlock date selection."}
+                </span>
                 {videoWatched && (
                   <button
+                    type="button"
                     onClick={() => setShowVideoModal(true)}
                     className="text-brand-orange font-bold underline hover:text-orange-700"
                   >
@@ -604,7 +805,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
 
               <div className="space-y-2">
                 <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">
-                  Road Safety Video Completed
+                  {videoFullEnded ? "Full Video Completed (100%)" : "Orientation Completed (60% Video Reached)"}
                 </span>
                 <h3 className="text-xl sm:text-2xl font-bold text-slate-900">
                   Ready to Pick Examination Date?
@@ -624,14 +825,27 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleReplayVideo}
-                  className="w-full py-3 px-6 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Watch Video Again / Not Ready Yet</span>
-                </button>
+                {!videoFullEnded && (
+                  <button
+                    type="button"
+                    onClick={handleContinueWatchingVideo}
+                    className="w-full py-3 px-6 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <Play className="w-3.5 h-3.5 text-brand-orange" />
+                    <span>Continue Watching Video (Till End)</span>
+                  </button>
+                )}
+
+                {videoFullEnded && (
+                  <button
+                    type="button"
+                    onClick={handleReplayFromStart}
+                    className="w-full py-3 px-6 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+                    <span>Watch Video Again From Beginning</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
