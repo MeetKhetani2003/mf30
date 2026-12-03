@@ -81,32 +81,39 @@ export async function ensureFixedMonthlySlotsExist() {
     const videoStart = new Date(examStart.getTime() - 15 * 60 * 1000);
     const videoEnd = examStart;
 
-    const slot = await prisma.examSlot.upsert({
+    const existing = await prisma.examSlot.findUnique({
       where: { id: slotId },
-      update: {
-        slotName: config.slotName,
-        batchName: config.batchName,
-        youtubeUrl: config.youtubeUrl,
-        examStartTime: examStart,
-        examEndTime: examEnd,
-        videoStartTime: videoStart,
-        videoEndTime: videoEnd,
-        examDurationMin: config.examDurationMin,
-        isActive: true,
-      },
-      create: {
-        id: slotId,
-        slotName: config.slotName,
-        batchName: config.batchName,
-        youtubeUrl: config.youtubeUrl,
-        videoStartTime: videoStart,
-        videoEndTime: videoEnd,
-        examStartTime: examStart,
-        examEndTime: examEnd,
-        examDurationMin: config.examDurationMin,
-        isActive: true,
-      },
     });
+
+    const slot = existing
+      ? await prisma.examSlot.update({
+          where: { id: slotId },
+          data: {
+            slotName: config.slotName,
+            batchName: config.batchName,
+            youtubeUrl: config.youtubeUrl,
+            examStartTime: examStart,
+            examEndTime: examEnd,
+            videoStartTime: videoStart,
+            videoEndTime: videoEnd,
+            examDurationMin: config.examDurationMin,
+            isActive: true,
+          },
+        })
+      : await prisma.examSlot.create({
+          data: {
+            id: slotId,
+            slotName: config.slotName,
+            batchName: config.batchName,
+            youtubeUrl: config.youtubeUrl,
+            videoStartTime: videoStart,
+            videoEndTime: videoEnd,
+            examStartTime: examStart,
+            examEndTime: examEnd,
+            examDurationMin: config.examDurationMin,
+            isActive: true,
+          },
+        });
 
     dbSlots.push(slot);
   }

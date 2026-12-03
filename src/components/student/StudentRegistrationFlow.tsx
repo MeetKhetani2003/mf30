@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import QRCode from "qrcode";
 import {
   Shield,
   QrCode,
@@ -108,10 +109,28 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
   } | null>(null);
 
   const [copiedLink, setCopiedLink] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>("");
 
-  // QR Code URL
-  const qrTargetUrl = typeof window !== "undefined" ? window.location.href : "https://mission3f.org/students";
-  const qrEndpoint = `/api/school/M3F/qr?format=png`;
+  // QR Code URL & reliable client-side DataURL generation
+  const qrEndpoint = `/api/school/${initialSchoolCode || "M3F"}/qr?format=png`;
+
+  useEffect(() => {
+    const targetUrl =
+      typeof window !== "undefined"
+        ? initialSchoolCode
+          ? `${window.location.origin}/register/${initialSchoolCode}`
+          : `${window.location.origin}/students`
+        : "https://mission3f.org/students";
+
+    QRCode.toDataURL(targetUrl, {
+      width: 512,
+      margin: 2,
+      errorCorrectionLevel: "H",
+      color: { dark: "#1F2937", light: "#FFFFFF" },
+    })
+      .then((url) => setQrDataUrl(url))
+      .catch(() => {});
+  }, [initialSchoolCode]);
 
   // Fetch slots on mount
   useEffect(() => {
@@ -478,7 +497,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
               <div className="relative w-36 h-36 bg-white p-2 rounded-xl shadow-xs border border-slate-200">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={qrEndpoint}
+                  src={qrDataUrl || qrEndpoint}
                   alt="Student Registration QR Code"
                   className="w-full h-full object-contain"
                 />
@@ -489,7 +508,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
               </p>
 
               <a
-                href={`${qrEndpoint}&download=true`}
+                href={qrDataUrl || `${qrEndpoint}&download=true`}
                 download="Mission-3F-Registration-QR.png"
                 className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 bg-white hover:bg-slate-100 text-brand-charcoal text-xs font-semibold rounded-xl border border-slate-300 shadow-xs transition-colors"
               >

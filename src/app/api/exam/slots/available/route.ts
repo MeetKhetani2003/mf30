@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { ensureFixedMonthlySlotsExist } from "@/lib/slots";
+import { ensureFixedMonthlySlotsExist, getUpcomingFixedSlotDates } from "@/lib/slots";
 
 export const dynamic = "force-dynamic";
 
@@ -45,10 +45,35 @@ export async function GET() {
       slots: formattedSlots,
     });
   } catch (err: any) {
-    console.error("Fetch available slots error:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch available slots: " + err.message },
-      { status: 500 }
-    );
+    console.error("Fetch available slots error (falling back to calculated schedule):", err);
+    const fallbackConfigs = getUpcomingFixedSlotDates();
+    const now = new Date();
+    const fallbackSlots = fallbackConfigs.map((config) => {
+      const slotId = `slot-batch-${config.year}-${String(config.month + 1).padStart(2, "0")}-${String(config.day).padStart(2, "0")}`;
+      const monthShort = new Date(Date.UTC(config.year, config.month, config.day)).toLocaleString("en-US", {
+        month: "short",
+        timeZone: "UTC",
+      });
+      return {
+        id: slotId,
+        day: config.day,
+        dateLabel: `${config.day}th ${monthShort} ${config.year}`,
+        timeLabel: "5:00 PM IST",
+        durationMin: config.examDurationMin,
+        slotName: config.slotName,
+        batchName: config.batchName,
+        studentCount: 0,
+        examStartTime: config.targetDate.toISOString(),
+        examEndTime: config.examEndDate.toISOString(),
+        isLocked: now < config.targetDate,
+        isClosed: now > config.examEndDate,
+      };
+    });
+
+    return NextResponse.json({
+      success: true,
+      slots: fallbackSlots,
+      fallback: true,
+    });
   }
 }

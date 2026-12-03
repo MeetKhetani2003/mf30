@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import QRCode from "qrcode";
-import prisma from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -9,22 +8,15 @@ export async function GET(
   { params }: { params: { schoolCode: string } }
 ) {
   try {
-    const rawCode = (params.schoolCode || "").trim().toUpperCase();
+    const rawCode = (params.schoolCode || "M3F").trim().toUpperCase();
     const { searchParams } = new URL(req.url);
     const format = searchParams.get("format") || "png";
     const download = searchParams.get("download") === "true";
 
-    // Optional verification from DB (if code exists, grab full school name)
-    const school = await prisma.schoolCoordinator.findUnique({
-      where: { schoolCode: rawCode },
-      select: { schoolName: true, schoolCode: true },
-    });
-
-    const codeToUse = school?.schoolCode || rawCode;
-    // Determine host
-    const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "localhost:3000";
+    const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "mission3f.org";
     const proto = req.headers.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https");
-    const registrationUrl = `${proto}://${host}/register/${codeToUse}`;
+    const targetPath = rawCode === "M3F" ? "/students" : `/register/${rawCode}`;
+    const registrationUrl = `${proto}://${host}${targetPath}`;
 
     if (format === "svg") {
       const svg = await QRCode.toString(registrationUrl, {
@@ -41,7 +33,7 @@ export async function GET(
           "Content-Type": "image/svg+xml",
           "Cache-Control": "public, max-age=86400, s-maxage=86400",
           ...(download
-            ? { "Content-Disposition": `attachment; filename="Mission3F-QR-${codeToUse}.svg"` }
+            ? { "Content-Disposition": `attachment; filename="Mission3F-QR-${rawCode}.svg"` }
             : {}),
         },
       });
@@ -64,7 +56,7 @@ export async function GET(
         "Content-Type": "image/png",
         "Cache-Control": "public, max-age=86400, s-maxage=86400",
         ...(download
-          ? { "Content-Disposition": `attachment; filename="Mission3F-QR-${codeToUse}.png"` }
+          ? { "Content-Disposition": `attachment; filename="Mission3F-QR-${rawCode}.png"` }
           : {}),
       },
     });
