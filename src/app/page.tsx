@@ -11,128 +11,219 @@ import {
   HeartHandshake,
   GraduationCap,
   Users,
-  Target,
   Trees,
   Globe2,
+  Calendar,
+  Award,
+  BookOpen,
+  Heart,
 } from "lucide-react";
 
 export default function HomePage() {
   return (
     <div className="bg-[#FFFDF9]">
       {/* ========================================================= */}
-      {/* 1. HERO SECTION                                           */}
+      {/* 1. HERO SECTION (LEFT: EXAM INFO | RIGHT: ABOUT MAHAL)    */}
       {/* ========================================================= */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-white via-orange-50/20 to-white border-b border-brand-border py-10 lg:py-16">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-brand-orange/5 rounded-full blur-3xl pointer-events-none" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-white via-orange-50/35 to-amber-50/30 border-b border-brand-border py-10 lg:py-14">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-brand-orange/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="container mx-auto px-4 sm:px-6 relative">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left 7 cols: Headline & Narrative */}
-            <div className="lg:col-span-7 flex flex-col justify-center space-y-6 text-center lg:text-left">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* LEFT 7 COLS: Dedicated Strictly to Exam Information */}
+            <div className="lg:col-span-7 flex flex-col justify-center space-y-5 text-center lg:text-left">
               <div className="space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-xs font-semibold text-brand-orange w-fit mx-auto lg:mx-0">
-                  <Globe2 className="w-3.5 h-3.5" />
-                  <span>Mahal Welfare Society &bull; Nangal (2011) &amp; Canada (2021)</span>
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-orange-100/80 border border-orange-200 text-xs font-bold uppercase tracking-wider text-brand-orange">
+                    <Award className="w-3.5 h-3.5" />
+                    <span>Monthly Road Safety Examination</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold">
+                    <Award className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Top 10 Get a Free ISI Helmet!</span>
+                  </span>
                 </div>
 
-                <div className="space-y-1.5">
-                  <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-slate-900 tracking-tight leading-[1.2]">
-                    Mission-3F <span className="text-brand-orange font-bold text-2xl sm:text-3xl lg:text-[34px]">(Full &bull; Face &bull; Facts)</span>
-                  </h1>
-                  <p className="text-sm sm:text-base lg:text-lg font-semibold text-slate-700 tracking-wide">
-                    <span className="text-brand-orange">Grassroots Service</span> &bull; Global Reach &bull; Safer Roads
-                  </p>
-                </div>
+                <h1 className="text-3xl sm:text-5xl lg:text-[50px] font-extrabold text-slate-900 tracking-tight leading-[1.12]">
+                  Learn Road Safety.
+                  <span className="block text-brand-orange mt-1">Test Your Knowledge.</span>
+                </h1>
 
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0 font-normal">
-                  Mission-3F unites Mahal Welfare Services, Nangal (est. 2011) and Mahal Welfare Society, Canada (est. 2021) to turn community compassion into lasting action worldwide. Together, we support environmental care, youth well-being, women&apos;s leadership, senior citizens, and road safety.
+                <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
+                  Take the <strong>Mission-3F (Full &bull; Face &bull; Facts)</strong> digital road safety exam, strengthen your traffic rules knowledge, and become a more responsible road user.
                 </p>
               </div>
 
-              {/* Primary Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+              {/* Exam Schedule & Eligibility Pill Box */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-0 sm:divide-x sm:divide-slate-200 max-w-xl mx-auto lg:mx-0 text-left">
+                <div className="flex items-center gap-3 sm:pr-4">
+                  <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-brand-orange flex items-center justify-center flex-shrink-0">
+                    <Calendar className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-semibold text-slate-500 block">Next Examination</span>
+                    <p className="text-xs sm:text-sm font-bold text-slate-900">
+                      9th &bull; 18th &bull; 27th @ 5:00 PM IST
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 sm:pl-4">
+                  <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 text-brand-orange flex items-center justify-center flex-shrink-0">
+                    <Users className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-semibold text-slate-500 block">Open For</span>
+                    <p className="text-xs sm:text-sm font-bold text-slate-900">
+                      Class 6th to College, Grad &amp; Non-Grad
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Primary Exam & Volunteer Action Buttons */}
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
                 <Link
                   href="/students"
-                  className="btn-primary w-full sm:w-auto px-6 py-3 text-xs sm:text-sm flex items-center justify-center gap-2 font-semibold shadow-md shadow-orange-500/20"
+                  className="btn-primary w-full sm:w-auto px-6 py-3.5 text-xs sm:text-sm flex items-center justify-center gap-2 font-bold shadow-md shadow-orange-500/20 rounded-full"
                 >
                   <GraduationCap className="w-4 h-4" />
-                  <span>Register for Monthly Exam (9th, 18th, 27th)</span>
-                  <ArrowRight className="w-4 h-4 ml-0.5" />
+                  <span>Explore Exams &amp; Register</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
 
                 <Link
                   href="/volunteer"
-                  className="btn-secondary w-full sm:w-auto px-6 py-3 text-xs sm:text-sm flex items-center justify-center gap-2 font-semibold"
+                  className="w-full sm:w-auto px-6 py-3.5 text-xs sm:text-sm flex items-center justify-center gap-2 font-bold rounded-full bg-white text-slate-800 border-2 border-slate-200 hover:border-brand-orange hover:text-brand-orange transition-all"
                 >
-                  <HeartHandshake className="w-4 h-4 text-brand-orange" />
+                  <Shield className="w-4 h-4 text-brand-orange" />
                   <span>Become a Traffic Soldier</span>
-                  <ArrowRight className="w-4 h-4 text-brand-orange ml-0.5" />
+                  <ArrowRight className="w-4 h-4 text-brand-orange" />
                 </Link>
-              </div>
-
-              {/* Three Pillars: Full • Face • Facts */}
-              <div className="pt-4 border-t border-slate-200">
-                <div className="grid grid-cols-3 gap-2 sm:gap-4">
-                  <div className="flex items-center gap-2 justify-center lg:justify-start">
-                    <div className="w-8 h-8 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center text-brand-orange flex-shrink-0">
-                      <Shield className="w-4 h-4" />
-                    </div>
-                    <div className="text-left">
-                      <p className="text-xs font-bold text-slate-900">Full</p>
-                      <p className="text-[11px] text-slate-500">Full Helmet Safety</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 justify-center lg:justify-start">
-                    <div className="w-8 h-8 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center text-brand-orange flex-shrink-0">
-                      <Sparkles className="w-4 h-4" />
-                    </div>
-                    <div className="text-left">
-                      <p className="text-xs font-bold text-slate-900">Face</p>
-                      <p className="text-[11px] text-slate-500">Face &amp; Chin Guard</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 justify-center lg:justify-start">
-                    <div className="w-8 h-8 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center text-brand-orange flex-shrink-0">
-                      <Target className="w-4 h-4" />
-                    </div>
-                    <div className="text-left">
-                      <p className="text-xs font-bold text-slate-900">Facts</p>
-                      <p className="text-[11px] text-slate-500">Real Safety Facts</p>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
 
-            {/* Right 5 cols: Official Global Launch Visual */}
+            {/* RIGHT 5 COLS: About Mahal Welfare Society (Shifted from Left) */}
             <div className="lg:col-span-5">
-              <div className="bg-white rounded-3xl border border-slate-200 shadow-md p-3 sm:p-4 space-y-3">
-                <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-slate-100">
-                  <Image
-                    src="/images/mission-3f-global-launch.jpg"
-                    alt="Mission-3F Global Chapter Launch"
-                    fill
-                    className="object-cover"
-                    priority
-                  />
-                  <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-xs flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>Global Launch: Mission-3F.org</span>
+              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-lg p-5 sm:p-6 space-y-4 relative overflow-hidden">
+                <div className="absolute -bottom-8 -right-8 w-28 h-28 bg-brand-orange/15 rotate-12 rounded-2xl pointer-events-none" />
+
+                <div className="space-y-2 relative">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                      About Mahal Welfare Society
+                    </h2>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-[10px] font-bold text-brand-orange">
+                      <Globe2 className="w-3 h-3" />
+                      <span>Nangal 2011 &bull; Canada 2021</span>
+                    </span>
+                  </div>
+
+                  <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                    Mission-3F unites <strong>Mahal Welfare Services, Nangal (est. 2011)</strong> and <strong>Mahal Welfare Society, Canada (est. 2021)</strong> to turn community compassion into lasting action across safer roads, a greener environment, youth empowerment, and social welfare.
+                  </p>
+                </div>
+
+                {/* Inner Split: 4 Focus Icons + Community Photo */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center relative">
+                  <div className="sm:col-span-6 grid grid-cols-2 gap-3 text-center">
+                    <div className="p-2.5 rounded-xl bg-orange-50/50 border border-orange-100 space-y-1">
+                      <div className="w-8 h-8 rounded-lg bg-white text-brand-orange flex items-center justify-center mx-auto shadow-xs">
+                        <Shield className="w-4 h-4" />
+                      </div>
+                      <p className="text-[11px] font-bold text-slate-800 leading-tight">Road Safety Initiatives</p>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-1">
+                      <div className="w-8 h-8 rounded-lg bg-white text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
+                        <Trees className="w-4 h-4" />
+                      </div>
+                      <p className="text-[11px] font-bold text-slate-800 leading-tight">Environmental Action</p>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-amber-50/50 border border-amber-100 space-y-1">
+                      <div className="w-8 h-8 rounded-lg bg-white text-amber-600 flex items-center justify-center mx-auto shadow-xs">
+                        <Users className="w-4 h-4" />
+                      </div>
+                      <p className="text-[11px] font-bold text-slate-800 leading-tight">Youth Leadership</p>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-rose-50/50 border border-rose-100 space-y-1">
+                      <div className="w-8 h-8 rounded-lg bg-white text-rose-500 flex items-center justify-center mx-auto shadow-xs">
+                        <Heart className="w-4 h-4" />
+                      </div>
+                      <p className="text-[11px] font-bold text-slate-800 leading-tight">Social Welfare</p>
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-6">
+                    <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shadow-xs">
+                      <Image
+                        src="/images/mission-3f-global-launch.jpg"
+                        alt="Mission-3F Mahal Welfare Society Community Drive"
+                        fill
+                        className="object-cover"
+                        priority
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div className="p-2 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-900">Mahal Welfare Society</span>
-                    <span className="font-semibold text-brand-orange">Est. 2011 &amp; 2021</span>
-                  </div>
-                  <p className="text-xs text-slate-500 leading-normal">
-                    Grassroots teams in Nangal, Punjab and diaspora champions in Canada driving road safety, clean environments, and youth leadership.
-                  </p>
+                <div className="pt-1 relative">
+                  <Link
+                    href="/about"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-orange-50 hover:bg-brand-orange text-brand-orange hover:text-white border border-orange-200 text-xs font-bold transition-colors"
+                  >
+                    <span>Know More</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Hero Feature Strip */}
+        <div className="mt-10 bg-white/90 border-t border-slate-200/80 py-4">
+          <div className="container mx-auto px-4 sm:px-6 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div className="flex items-center gap-3 justify-start lg:justify-center">
+              <div className="w-9 h-9 rounded-xl bg-orange-50 text-brand-orange flex items-center justify-center flex-shrink-0">
+                <Award className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-bold text-slate-900">Get Certified &amp; Win</p>
+                <p className="text-[11px] text-slate-500">Top 10 Win ISI Helmets</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 justify-start lg:justify-center">
+              <div className="w-9 h-9 rounded-xl bg-orange-50 text-brand-orange flex items-center justify-center flex-shrink-0">
+                <BookOpen className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-bold text-slate-900">Take the Exam</p>
+                <p className="text-[11px] text-slate-500">9th, 18th &amp; 27th @ 5:00 PM IST</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 justify-start lg:justify-center">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                <Trees className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-bold text-slate-900">Safer &amp; Greener India</p>
+                <p className="text-[11px] text-slate-500">Nangal &amp; Canada Drives</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 justify-start lg:justify-center">
+              <div className="w-9 h-9 rounded-xl bg-orange-50 text-brand-orange flex items-center justify-center flex-shrink-0">
+                <Users className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-bold text-slate-900">Responsible Citizens</p>
+                <p className="text-[11px] text-slate-500">Full &bull; Face &bull; Facts</p>
               </div>
             </div>
           </div>
