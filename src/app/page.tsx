@@ -40,7 +40,7 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-b from-[#FFFDF9] via-orange-50/40 to-amber-50/40 lg:bg-gradient-to-r lg:from-[#FFFDF9]/98 lg:via-[#FFFDF9]/75 lg:to-transparent pointer-events-none" />
 
           <div className="container mx-auto px-4 sm:px-6 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-3 items-center">
               {/* LEFT 5 COLS: Dedicated Exam Information */}
               <div className="lg:col-span-5 flex flex-col justify-center space-y-4 text-center lg:text-left">
                 <div className="space-y-2.5">
@@ -108,27 +108,27 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* CENTER 3 COLS: Open Helmet Showcase + "Top Performers Get a Free Helmet!" Callout */}
-              <div className="lg:col-span-3 flex flex-col items-center justify-start lg:self-start lg:pt-2">
+              {/* CENTER 2 COLS: Open Helmet Showcase + "Top Performers Get a Free Helmet!" Callout */}
+              <div className="lg:col-span-2 flex flex-col items-center justify-start lg:self-start lg:pt-2">
                 {/* Angled Speech-Bubble Callout above the Helmet */}
                 <div className="relative inline-block -rotate-2 transform hover:rotate-0 transition-transform">
                   {/* Sparkle rays */}
                   <div className="hidden sm:block absolute -top-3 -right-4 text-brand-orange font-extrabold text-sm select-none">
                     &#10022;
                   </div>
-                  <div className="bg-slate-900 text-white px-4 py-2.5 rounded-2xl border-2 border-brand-orange shadow-xl flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
-                      <Gift className="w-5 h-5 text-amber-300" />
+                  <div className="bg-slate-900 text-white px-3.5 py-2 rounded-2xl border-2 border-brand-orange shadow-xl flex items-center gap-2 whitespace-nowrap">
+                    <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0">
+                      <Gift className="w-4 h-4 text-amber-300" />
                     </div>
                     <div className="text-left leading-tight">
-                      <span className="text-[11px] font-bold text-white block">Top Performers</span>
-                      <span className="text-sm font-extrabold text-amber-400">
+                      <span className="text-[10px] font-bold text-white block">Top Performers</span>
+                      <span className="text-xs font-extrabold text-amber-400">
                         Get a Free Helmet!
                       </span>
                     </div>
                   </div>
                   {/* Speech bubble pointer */}
-                  <div className="w-3.5 h-3.5 bg-slate-900 border-r-2 border-b-2 border-brand-orange rotate-45 mx-auto -mt-2" />
+                  <div className="w-3 h-3 bg-slate-900 border-r-2 border-b-2 border-brand-orange rotate-45 mx-auto -mt-1.5" />
                 </div>
 
                 {/* Mobile/Tablet visible Helmet showcase card */}
@@ -143,81 +143,95 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* RIGHT 4 COLS: About Mahal Welfare Society Card */}
-              <div className="lg:col-span-4">
-                <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200/90 shadow-xl p-5 space-y-3.5 relative overflow-hidden">
-                  {/* Decorative orange bottom-right corner accent */}
-                  <div className="absolute -bottom-7 -right-7 w-24 h-24 bg-gradient-to-tr from-brand-orange to-amber-400 rotate-12 rounded-2xl pointer-events-none" />
+              {/* RIGHT 5 COLS: About Mahal Welfare Society Card (Exact Reference Match) */}
+              <div className="lg:col-span-5">
+                <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl p-6 sm:p-7 relative overflow-hidden">
+                  {/* Right-bottom Seamless Blended Volunteers Banner Photo */}
+                  <div className="hidden sm:block absolute right-0 bottom-0 w-[56%] h-[70%] pointer-events-none select-none overflow-hidden">
+                    <Image
+                      src="/images/about-mahal-volunteers.jpg"
+                      alt="Mission-3F Volunteers holding Full Face Facts Banner"
+                      fill
+                      className="object-cover object-right-bottom"
+                      priority
+                    />
+                    {/* Soft white fade on left and top edges so photo melts cleanly into card */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-white via-white/75 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-b from-white via-transparent to-transparent" />
+                  </div>
 
-                  <div className="space-y-1.5 relative">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+                  {/* Signature Orange Diagonal Corner Wedge */}
+                  <div
+                    className="absolute bottom-0 right-0 w-44 sm:w-52 h-14 sm:h-16 bg-gradient-to-tr from-[#FF6A00] to-[#FF8A00] pointer-events-none z-20"
+                    style={{ clipPath: "polygon(100% 0, 100% 100%, 0 100%)" }}
+                  />
+
+                  {/* Foreground Card Content */}
+                  <div className="relative z-10 space-y-3.5">
+                    <div>
+                      <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
                         About Mahal Welfare Society
                       </h2>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-[10px] font-bold text-brand-orange">
-                        <Globe2 className="w-3 h-3" />
-                        <span>2011 &bull; 2021</span>
-                      </span>
+                      <div className="w-16 h-[2.5px] bg-brand-orange rounded-full mt-1.5" />
                     </div>
 
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      Founded in 2011 in Nangal (and expanded to Canada in 2021), we are a dedicated NGO working for safer roads, a greener environment, youth empowerment, and social welfare.
+                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed sm:max-w-[85%]">
+                      Mahal Welfare Society, founded in 2011 (Nangal) &amp; 2021 (Canada), is a dedicated NGO working for safer roads, a greener environment, youth empowerment and community welfare.
                     </p>
-                  </div>
 
-                  {/* Inner Split: 4 Focus Icons + Community Photo */}
-                  <div className="grid grid-cols-12 gap-3 items-center relative">
-                    <div className="col-span-7 grid grid-cols-2 gap-2 text-center">
-                      <div className="p-2 rounded-xl bg-orange-50/70 border border-orange-100 space-y-1">
-                        <div className="w-7 h-7 rounded-lg bg-white text-brand-orange flex items-center justify-center mx-auto shadow-xs">
-                          <Shield className="w-3.5 h-3.5" />
+                    {/* 2x2 Hairline Crosshair Icon Grid (Left Portion) + Mobile Photo */}
+                    <div className="sm:w-[58%] pt-1">
+                      <div className="grid grid-cols-2 border-collapse">
+                        <div className="p-2.5 pr-3 pb-3 border-r border-b border-slate-200/80 text-center space-y-1">
+                          <Shield className="w-5 h-5 text-brand-orange mx-auto" />
+                          <p className="text-[11px] font-semibold text-slate-800 leading-tight">
+                            Road Safety Initiatives
+                          </p>
                         </div>
-                        <p className="text-[10px] font-bold text-slate-800 leading-tight">Road Safety Initiatives</p>
-                      </div>
 
-                      <div className="p-2 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-1">
-                        <div className="w-7 h-7 rounded-lg bg-white text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
-                          <Trees className="w-3.5 h-3.5" />
+                        <div className="p-2.5 pl-3 pb-3 border-b border-slate-200/80 text-center space-y-1">
+                          <Trees className="w-5 h-5 text-emerald-600 mx-auto" />
+                          <p className="text-[11px] font-semibold text-slate-800 leading-tight">
+                            Environmental Action
+                          </p>
                         </div>
-                        <p className="text-[10px] font-bold text-slate-800 leading-tight">Environmental Action</p>
-                      </div>
 
-                      <div className="p-2 rounded-xl bg-amber-50/70 border border-amber-100 space-y-1">
-                        <div className="w-7 h-7 rounded-lg bg-white text-amber-600 flex items-center justify-center mx-auto shadow-xs">
-                          <Users className="w-3.5 h-3.5" />
+                        <div className="p-2.5 pr-3 pt-3 border-r border-slate-200/80 text-center space-y-1">
+                          <Users className="w-5 h-5 text-amber-500 mx-auto" />
+                          <p className="text-[11px] font-semibold text-slate-800 leading-tight">
+                            Youth Leadership
+                          </p>
                         </div>
-                        <p className="text-[10px] font-bold text-slate-800 leading-tight">Youth Leadership</p>
-                      </div>
 
-                      <div className="p-2 rounded-xl bg-rose-50/70 border border-rose-100 space-y-1">
-                        <div className="w-7 h-7 rounded-lg bg-white text-rose-500 flex items-center justify-center mx-auto shadow-xs">
-                          <Heart className="w-3.5 h-3.5" />
+                        <div className="p-2.5 pl-3 pt-3 text-center space-y-1">
+                          <Heart className="w-5 h-5 text-brand-orange mx-auto" />
+                          <p className="text-[11px] font-semibold text-slate-800 leading-tight">
+                            Social Welfare
+                          </p>
                         </div>
-                        <p className="text-[10px] font-bold text-slate-800 leading-tight">Social Welfare</p>
                       </div>
                     </div>
 
-                    <div className="col-span-5">
-                      <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shadow-xs">
-                        <Image
-                          src="/images/mission-3f-global-launch.jpg"
-                          alt="Mission-3F Mahal Welfare Society Community Drive"
-                          fill
-                          className="object-cover"
-                          priority
-                        />
-                      </div>
+                    {/* Mobile Photo Preview (shown cleanly below grid on phones) */}
+                    <div className="sm:hidden relative aspect-[4/3] w-full rounded-2xl overflow-hidden border border-slate-200">
+                      <Image
+                        src="/images/about-mahal-volunteers.jpg"
+                        alt="Mission-3F Volunteers holding Full Face Facts Banner"
+                        fill
+                        className="object-cover"
+                      />
                     </div>
-                  </div>
 
-                  <div className="pt-0.5 relative">
-                    <Link
-                      href="/about"
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-orange-50 hover:bg-brand-orange text-brand-orange hover:text-white border border-orange-200 text-xs font-bold transition-colors"
-                    >
-                      <span>Know More</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    {/* Know More Outline Pill Button */}
+                    <div className="pt-1">
+                      <Link
+                        href="/about"
+                        className="inline-flex items-center gap-1.5 px-5 py-1.5 rounded-full bg-white hover:bg-orange-50 text-brand-orange border border-orange-300 text-xs font-bold transition-colors shadow-2xs"
+                      >
+                        <span>Know More</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
