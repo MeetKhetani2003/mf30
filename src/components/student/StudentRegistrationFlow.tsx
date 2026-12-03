@@ -1113,7 +1113,7 @@ export default function StudentRegistrationFlow({ initialSchoolCode }: Props) {
                   </div>
                 </div>
                 <a
-                  href="https://chat.whatsapp.com/Mission3FRoadSafety"
+                  href="https://chat.whatsapp.com/J40x9Uy0kQi2mYP71US8GT?s=qs&p=i&iam=2"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-transform hover:scale-105 flex-shrink-0"

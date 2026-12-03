@@ -120,7 +120,7 @@ export async function POST(req: NextRequest) {
       await sendEmail({
         to: recipientEmail,
         subject: `Exam Link Confirmed: ${batchName} — Mission 3F (${candidateCode})`,
-        text: `Hello ${name},\n\nYour registration for the Mission 3F Road Safety Digital Examination is confirmed!\n\nSelected Batch: ${batchName}\nScheduled Date & Time: ${slotDateStr}\nYour Candidate Code: ${candidateCode}\nYour Personal Exam Link: ${portalUrl}\n\nIMPORTANT: This exam link remains securely locked and automatically opens at 5:00 PM IST on your selected batch date.\n\nTop 10 winners in your batch will receive an official Mission 3F ISI Safety Helmet delivered to:\n${address}\n\nMahal Welfare Society — Nangal (Est. 2011) & Canada (Est. 2021)`,
+        text: `Hello ${name},\n\nYour registration for the Mission 3F Road Safety Digital Examination is confirmed!\n\nSelected Batch: ${batchName}\nScheduled Date & Time: ${slotDateStr}\nYour Candidate Code: ${candidateCode}\nYour Personal Exam Link: ${portalUrl}\n\nJoin Official Mission-3F WhatsApp Group for Updates: https://chat.whatsapp.com/J40x9Uy0kQi2mYP71US8GT?s=qs&p=i&iam=2\n\nIMPORTANT: This exam link remains securely locked and automatically opens at 5:00 PM IST on your selected batch date.\n\nTop 10 winners in your batch will receive an official Mission 3F ISI Safety Helmet delivered to:\n${address}\n\nMahal Welfare Society — Nangal (Est. 2011) & Canada (Est. 2021)`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #fed7aa; border-radius: 16px; background-color: #fffaf5;">
             <div style="text-align: center; margin-bottom: 24px;">
@@ -151,6 +151,15 @@ export async function POST(req: NextRequest) {
                   Open My Examination Link →
                 </a>
                 <p style="margin: 10px 0 0; font-size: 11px; color: #64748b; word-break: break-all;">Direct Link: ${portalUrl}</p>
+              </div>
+
+              <div style="background: #e7f8ee; border-radius: 10px; padding: 14px; border: 1px solid #34d399; margin-bottom: 16px; text-align: center;">
+                <p style="margin: 0 0 8px; font-size: 13px; color: #065f46; font-weight: bold;">
+                  📲 Join Official Mission-3F WhatsApp Group for Exam Alerts
+                </p>
+                <a href="https://chat.whatsapp.com/J40x9Uy0kQi2mYP71US8GT?s=qs&p=i&iam=2" style="background-color: #25D366; color: white; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 13px; display: inline-block;">
+                  Join WhatsApp Group →
+                </a>
               </div>
 
               <div style="background: #fff4e8; border-radius: 8px; padding: 14px; border: 1px solid #fed7aa; margin-top: 16px;">

@@ -285,7 +285,7 @@ export default function StudentPortalHub() {
               </div>
             </div>
             <a
-              href="https://chat.whatsapp.com/Mission3FRoadSafety"
+              href="https://chat.whatsapp.com/J40x9Uy0kQi2mYP71US8GT?s=qs&p=i&iam=2"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-transform hover:scale-[1.02]"
